@@ -1,0 +1,14 @@
+/target
+**/*.rs.bk
+*.pdb
+
+# výstupy renderu (výjimkou jsou obrázky v docs/)
+/*.png
+/renders/
+fmt.patch
+
+# editory a systém
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
