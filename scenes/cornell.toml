@@ -1,0 +1,108 @@
+# Cornellova krabice – klasický test globálního osvětlení.
+# Všechno světlo pochází z plošného světla u stropu; barevné stěny
+# se díky nepřímému osvětlení odrážejí na bílých objektech (color bleeding).
+
+[render]
+width = 500
+height = 500
+samples = 1024
+max_depth = 16
+seed = 7
+sample_clamp = 25
+
+[camera]
+look_from = [278, 278, -800]
+look_at = [278, 278, 0]
+vfov = 40
+
+[background]
+type = "solid"
+color = [0, 0, 0]
+
+[materials.white]
+type = "diffuse"
+albedo = [0.73, 0.73, 0.73]
+
+[materials.red]
+type = "diffuse"
+albedo = [0.65, 0.05, 0.05]
+
+[materials.green]
+type = "diffuse"
+albedo = [0.12, 0.45, 0.15]
+
+[materials.light]
+type = "emissive"
+color = [1, 0.93, 0.8]
+strength = 7
+
+[materials.glass]
+type = "glass"
+ior = 1.5
+
+[materials.chrome]
+type = "metal"
+albedo = [0.85, 0.85, 0.88]
+
+# stěny: x = 555 je při pohledu kamery vlevo
+[[objects]]
+type = "quad"
+corner = [555, 0, 0]
+u = [0, 555, 0]
+v = [0, 0, 555]
+material = "red"
+
+[[objects]]
+type = "quad"
+corner = [0, 0, 0]
+u = [0, 555, 0]
+v = [0, 0, 555]
+material = "green"
+
+[[objects]]
+type = "quad"
+corner = [0, 0, 0]
+u = [555, 0, 0]
+v = [0, 0, 555]
+material = "white"
+
+[[objects]]
+type = "quad"
+corner = [0, 555, 0]
+u = [555, 0, 0]
+v = [0, 0, 555]
+material = "white"
+
+[[objects]]
+type = "quad"
+corner = [0, 0, 555]
+u = [555, 0, 0]
+v = [0, 555, 0]
+material = "white"
+
+# světlo těsně pod stropem
+[[objects]]
+type = "quad"
+corner = [178, 554, 192]
+u = [200, 0, 0]
+v = [0, 0, 170]
+material = "light"
+
+# vysoký kvádr vzadu vlevo, skleněná a chromová koule vpředu
+[[objects]]
+type = "box"
+min = [300, 0, 300]
+max = [450, 330, 450]
+material = "white"
+
+[[objects]]
+type = "sphere"
+center = [180, 100, 170]
+radius = 100
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [400, 70, 140]
+radius = 70
+material = "chrome"

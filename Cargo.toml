@@ -3,7 +3,7 @@ name = "rust-raytracer"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Path tracer s BVH, paralelním renderem a scénami v TOML"
+description = "Path tracer s BVH, paralelnÃ­m renderem a scÃ©nami v TOML"
 license = "MIT"
 publish = false
 
@@ -11,14 +11,24 @@ publish = false
 name = "raytracer"
 path = "src/lib.rs"
 
+[[bin]]
+name = "raytracer"
+path = "src/main.rs"
+
 [dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+rayon = "1.10"
 serde = { version = "1", features = ["derive"] }
+toml = "1"
+
+[dev-dependencies]
+proptest = "1"
 
 [profile.release]
 codegen-units = 1
 lto = "thin"
 
-# testy renderují malé scény, bez optimalizací by byly zbyteènì pomalé
+# testy renderujÃ­ malÃ© scÃ©ny, bez optimalizacÃ­ by byly zbyteÄnÄ› pomalÃ©
 [profile.test]
 opt-level = 2
 
