@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_TOOLCHAIN: "1.100.1"
+
+jobs:
+  fmt:
+    name: Formátování
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: rustfmt
+      - run: cargo fmt --all --check
+      - name: Připravit patch s opraveným formátováním
+        if: failure()
+        run: cargo fmt --all && git diff > fmt.patch
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: fmt-patch
+          path: fmt.patch
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --all-targets -- -D warnings
+
+  test:
+    name: Testy, build a smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Testy
+        run: cargo test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cargo-lock
+          path: Cargo.lock
+      - name: Release build
+        run: cargo build --release
+      - name: Smoke test příkazové řádky
+        run: |
+          set -euo pipefail
+          bin=./target/release/raytracer
+
+          $bin scenes/showcase.toml -o smoke.png --width 160 --samples 4 2> log.txt
+          cat log.txt
+          grep -q "BVH" log.txt
+          file smoke.png | tee /dev/stderr | grep -q "PNG image data, 160 x 90"
+
+          # nesmyslná scéna: nenulový návratový kód, srozumitelná chyba a žádný obrázek
+          printf '[camera]\nlook_from = [0, 0, 0]\nlook_at = [0, 0, 0]\n' > bad.toml
+          if $bin bad.toml -o bad.png 2> err.txt; then exit 1; fi
+          cat err.txt
+          grep -q "look_from a look_at" err.txt
+          test ! -e bad.png
+
+          # neznámá volba vrací kód 2
+          set +e
+          $bin --bogus 2> /dev/null
+          code=$?
+          set -e
+          test "$code" -eq 2
+
+  render:
+    name: Render ukázkových scén
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: Render
+        run: |
+          set -euo pipefail
+          mkdir -p renders
+          {
+            echo "### Render ukázkových scén ($(nproc) vláken)"
+            echo '```'
+            for scene in showcase cornell; do
+              ./target/release/raytracer "scenes/$scene.toml" -o "renders/$scene.png" 2>&1 | tr '\r' '\n' | grep -v '%$'
+            done
+            echo
+            echo "BVH vs. hrubá síla (showcase, 200×112, 16 vzorků):"
+            ./target/release/raytracer scenes/showcase.toml -o /tmp/a.png --width 200 --samples 16 2>&1 | tr '\r' '\n' | tail -n 1
+            ./target/release/raytracer scenes/showcase.toml -o /tmp/b.png --width 200 --samples 16 --no-bvh 2>&1 | tr '\r' '\n' | tail -n 1
+            cmp /tmp/a.png /tmp/b.png && echo "obrázky jsou bit po bitu stejné"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: renders
+          path: renders/*.png
