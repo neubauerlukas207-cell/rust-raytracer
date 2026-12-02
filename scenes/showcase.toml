@@ -7,7 +7,7 @@ height = 450
 samples = 1024
 max_depth = 16
 seed = 2026
-exposure = 1.25
+exposure = 1.0
 tonemap = "aces"
 sample_clamp = 12
 
@@ -20,8 +20,8 @@ focus_dist = 7.25
 
 [background]
 type = "gradient"
-bottom = [1.0, 0.78, 0.6]
-top = [0.22, 0.36, 0.7]
+bottom = [0.95, 0.72, 0.55]
+top = [0.16, 0.3, 0.66]
 
 # ---------- materiály ----------
 
@@ -57,8 +57,8 @@ fuzz = 0.02
 
 [materials.brushed]
 type = "metal"
-albedo = [0.75, 0.77, 0.8]
-fuzz = 0.25
+albedo = [0.55, 0.57, 0.6]
+fuzz = 0.3
 
 [materials.mirror]
 type = "metal"
@@ -66,13 +66,13 @@ albedo = [0.95, 0.95, 0.95]
 
 [materials.warm_light]
 type = "emissive"
-color = [1.0, 0.55, 0.2]
-strength = 9
+color = [1.0, 0.35, 0.05]
+strength = 3.5
 
 [materials.cool_light]
 type = "emissive"
-color = [0.3, 0.7, 1.0]
-strength = 9
+color = [0.1, 0.45, 1.0]
+strength = 3.5
 
 # ---------- objekty ----------
 

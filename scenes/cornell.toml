@@ -5,7 +5,7 @@
 [render]
 width = 500
 height = 500
-samples = 1024
+samples = 2048
 max_depth = 16
 seed = 7
 sample_clamp = 25
