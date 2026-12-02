@@ -103,7 +103,11 @@ fn all_object_and_material_kinds_are_converted() {
     let prims = &scene.world.primitives;
     assert_eq!(prims.len(), 9);
     assert!(matches!(prims[0].shape, Shape::Plane(_)));
-    assert!(prims[1..7].iter().all(|p| matches!(p.shape, Shape::Quad(_))));
+    assert!(
+        prims[1..7]
+            .iter()
+            .all(|p| matches!(p.shape, Shape::Quad(_)))
+    );
     assert!(matches!(prims[7].shape, Shape::Sphere(_)));
 
     let material_of = |i: usize| &scene.world.materials[prims[i].material];
@@ -187,10 +191,18 @@ fn physically_invalid_values_are_rejected() {
         "[materials.x]\ntype = \"glass\"\nior = 0\n".to_string(),
         "[materials.x]\ntype = \"diffuse\"\nalbedo = [-1, 0, 0]\n".to_string(),
         "[materials.x]\ntype = \"emissive\"\ncolor = [1, 1, 1]\nstrength = -2\n".to_string(),
-        format!("{m}[[objects]]\ntype = \"sphere\"\ncenter = [0, 0, 0]\nradius = -1\nmaterial = \"m\"\n"),
-        format!("{m}[[objects]]\ntype = \"quad\"\ncorner = [0, 0, 0]\nu = [1, 0, 0]\nv = [2, 0, 0]\nmaterial = \"m\"\n"),
-        format!("{m}[[objects]]\ntype = \"plane\"\npoint = [0, 0, 0]\nnormal = [0, 0, 0]\nmaterial = \"m\"\n"),
-        format!("{m}[[objects]]\ntype = \"box\"\nmin = [0, 0, 0]\nmax = [1, 0, 1]\nmaterial = \"m\"\n"),
+        format!(
+            "{m}[[objects]]\ntype = \"sphere\"\ncenter = [0, 0, 0]\nradius = -1\nmaterial = \"m\"\n"
+        ),
+        format!(
+            "{m}[[objects]]\ntype = \"quad\"\ncorner = [0, 0, 0]\nu = [1, 0, 0]\nv = [2, 0, 0]\nmaterial = \"m\"\n"
+        ),
+        format!(
+            "{m}[[objects]]\ntype = \"plane\"\npoint = [0, 0, 0]\nnormal = [0, 0, 0]\nmaterial = \"m\"\n"
+        ),
+        format!(
+            "{m}[[objects]]\ntype = \"box\"\nmin = [0, 0, 0]\nmax = [1, 0, 1]\nmaterial = \"m\"\n"
+        ),
     ];
     for body in &cases {
         invalid_message(body);

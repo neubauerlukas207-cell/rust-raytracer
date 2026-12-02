@@ -21,7 +21,10 @@ const ROULETTE_START: u32 = 4;
 pub enum Background {
     Solid(Color),
     /// Přechod podle výšky směru: `bottom` při pohledu dolů, `top` nahoru.
-    Gradient { bottom: Color, top: Color },
+    Gradient {
+        bottom: Color,
+        top: Color,
+    },
 }
 
 impl Background {
@@ -132,7 +135,11 @@ fn linear_to_srgb(c: f64) -> f64 {
 
 /// Jeden kanál lineární barvy → sRGB bajt.
 pub fn encode_channel(value: f64, tonemap: ToneMap) -> u8 {
-    let v = if value.is_finite() { value.max(0.0) } else { 0.0 };
+    let v = if value.is_finite() {
+        value.max(0.0)
+    } else {
+        0.0
+    };
     let mapped = match tonemap {
         ToneMap::Clamp => v,
         ToneMap::Aces => aces(v),
@@ -141,7 +148,13 @@ pub fn encode_channel(value: f64, tonemap: ToneMap) -> u8 {
 }
 
 /// Radiance přicházející po paprsku `ray` (jedna náhodná cesta).
-pub fn trace(world: &World, background: &Background, ray: Ray, max_depth: u32, rng: &mut Rng) -> Color {
+pub fn trace(
+    world: &World,
+    background: &Background,
+    ray: Ray,
+    max_depth: u32,
+    rng: &mut Rng,
+) -> Color {
     let mut radiance = Color::ZERO;
     let mut throughput = Color::ONE;
     let mut ray = ray;
@@ -214,7 +227,13 @@ where
                     let s = (x as f64 + rng.next_f64()) / width as f64;
                     let t = 1.0 - (y as f64 + rng.next_f64()) / height as f64;
                     let ray = camera.get_ray(s, t, &mut rng);
-                    let c = trace(&scene.world, &scene.background, ray, settings.max_depth, &mut rng);
+                    let c = trace(
+                        &scene.world,
+                        &scene.background,
+                        ray,
+                        settings.max_depth,
+                        &mut rng,
+                    );
                     sum += clamp_sample(c, settings.sample_clamp);
                 }
                 *pixel = sum / settings.samples as f64;
@@ -271,7 +290,10 @@ mod tests {
     fn sample_clamp_limits_brightness_and_drops_nan() {
         let c = clamp_sample(Color::new(8.0, 4.0, 0.0), Some(2.0));
         assert_eq!(c, Color::new(2.0, 1.0, 0.0));
-        assert_eq!(clamp_sample(Color::new(f64::NAN, 0.0, 0.0), None), Color::ZERO);
+        assert_eq!(
+            clamp_sample(Color::new(f64::NAN, 0.0, 0.0), None),
+            Color::ZERO
+        );
         assert_eq!(clamp_sample(Color::splat(3.0), None), Color::splat(3.0));
     }
 }

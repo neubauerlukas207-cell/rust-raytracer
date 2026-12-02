@@ -156,12 +156,7 @@ fn different_seed_gives_different_noise_but_similar_image() {
 fn white_furnace_diffuse_sphere_reflects_its_albedo() {
     // V rovnoměrném bílém prostředí odráží konvexní lambertovské těleso
     // přesně svoje albedo – každá cesta: jeden odraz a pak únik do pozadí.
-    let scene = furnace_scene(
-        "type = \"diffuse\"\nalbedo = [0.5, 0.5, 0.5]",
-        33,
-        16,
-        8,
-    );
+    let scene = furnace_scene("type = \"diffuse\"\nalbedo = [0.5, 0.5, 0.5]", 33, 16, 8);
     let img = render(&scene);
     assert_eq!(img.get(16, 16), Color::splat(0.5));
     assert_eq!(img.get(0, 0), Color::ONE);

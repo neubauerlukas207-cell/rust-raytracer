@@ -87,7 +87,10 @@ fn schlick_approximates_exact_fresnel() {
         let theta = (i as f64).to_radians();
         let exact = fresnel_dielectric(theta.cos(), 1.0 / GLASS);
         let approx = schlick(theta.cos(), 1.0 / GLASS);
-        assert!((exact - approx).abs() < 0.04, "úhel {i}°: {exact} vs {approx}");
+        assert!(
+            (exact - approx).abs() < 0.04,
+            "úhel {i}°: {exact} vs {approx}"
+        );
     }
 }
 

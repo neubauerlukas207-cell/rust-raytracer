@@ -152,8 +152,12 @@ impl Bvh {
                     }
                 }
                 NodeKind::Interior { left, right } => {
-                    let hl = self.nodes[left].bbox.hit_distance(ray, inv_dir, t_min, t_max);
-                    let hr = self.nodes[right].bbox.hit_distance(ray, inv_dir, t_min, t_max);
+                    let hl = self.nodes[left]
+                        .bbox
+                        .hit_distance(ray, inv_dir, t_min, t_max);
+                    let hr = self.nodes[right]
+                        .bbox
+                        .hit_distance(ray, inv_dir, t_min, t_max);
                     match (hl, hr) {
                         (Some(tl), Some(tr)) => {
                             // vzdálenější dolů, bližší navrch – zpracuje se první
@@ -211,9 +215,7 @@ struct Bucket {
 /// Najde nejlevnější dělení podle SAH (přihrádky podél každé osy) a položky
 /// podle něj přeskládá. Vrací index dělení, nebo `None`, když je levnější list.
 fn sah_split(items: &mut [BuildItem], bbox: &Aabb) -> Option<usize> {
-    let centroids = items
-        .iter()
-        .fold(Aabb::EMPTY, |b, it| b.grow(it.centroid));
+    let centroids = items.iter().fold(Aabb::EMPTY, |b, it| b.grow(it.centroid));
     let parent_area = bbox.surface_area();
     let n = items.len();
 

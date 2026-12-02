@@ -80,7 +80,11 @@ fn sphere_normals_are_unit_and_uv_in_range() {
     let s = Sphere::new(v(1.0, 2.0, 3.0), 2.5);
     for i in 0..50 {
         let a = i as f64 * 0.37;
-        let origin = v(1.0 + 10.0 * a.cos(), 2.0 + 3.0 * (a * 1.7).sin(), 3.0 + 10.0 * a.sin());
+        let origin = v(
+            1.0 + 10.0 * a.cos(),
+            2.0 + 3.0 * (a * 1.7).sin(),
+            3.0 + 10.0 * a.sin(),
+        );
         let ray = Ray::new(origin, s.center - origin);
         let hit = s.hit(&ray, 0.0, INF).unwrap();
         assert!(close(hit.outward_normal.length(), 1.0));

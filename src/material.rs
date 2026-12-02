@@ -11,7 +11,11 @@ pub enum Texture {
     Solid(Color),
     /// Šachovnice v souřadnicích (u, v). U roviny jsou to světové jednotky,
     /// u koule a quadu interval `[0, 1]`.
-    Checker { even: Color, odd: Color, scale: f64 },
+    Checker {
+        even: Color,
+        odd: Color,
+        scale: f64,
+    },
 }
 
 impl Texture {
