@@ -100,13 +100,13 @@ jobs:
           {
             echo "### Render ukázkových scén ($(nproc) vláken)"
             echo '```'
-            for scene in showcase cornell; do
+            for scene in showcase cornell spheres; do
               ./target/release/raytracer "scenes/$scene.toml" -o "renders/$scene.png" 2>&1 | tr '\r' '\n' | grep -v '%$'
             done
             echo
-            echo "BVH vs. hrubá síla (showcase, 200×112, 16 vzorků):"
-            ./target/release/raytracer scenes/showcase.toml -o /tmp/a.png --width 200 --samples 16 2>&1 | tr '\r' '\n' | tail -n 1
-            ./target/release/raytracer scenes/showcase.toml -o /tmp/b.png --width 200 --samples 16 --no-bvh 2>&1 | tr '\r' '\n' | tail -n 1
+            echo "BVH vs. hrubá síla (spheres – 487 primitiv, 200×112, 16 vzorků):"
+            ./target/release/raytracer scenes/spheres.toml -o /tmp/a.png --width 200 --samples 16 2>&1 | tr '\r' '\n' | tail -n 1
+            ./target/release/raytracer scenes/spheres.toml -o /tmp/b.png --width 200 --samples 16 --no-bvh 2>&1 | tr '\r' '\n' | tail -n 1
             cmp /tmp/a.png /tmp/b.png && echo "obrázky jsou bit po bitu stejné"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"

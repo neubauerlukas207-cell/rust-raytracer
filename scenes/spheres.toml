@@ -1,0 +1,4865 @@
+# Závěrečná scéna ve stylu knihy „Ray Tracing in One Weekend“: stovky malých koulí.
+# Hlavně zátěžový test BVH – bez akcelerace se každý paprsek testuje se všemi koulemi.
+# Koule byly vygenerovány náhodně (seed 42), soubor je dál běžná ručně upravitelná scéna.
+
+[render]
+width = 800
+height = 450
+samples = 256
+max_depth = 12
+seed = 42
+tonemap = "aces"
+exposure = 1.1
+sample_clamp = 12
+
+[camera]
+look_from = [13, 2, 3]
+look_at = [0, 0, 0]
+vfov = 20
+aperture = 0.1
+focus_dist = 10
+
+[background]
+type = "gradient"
+bottom = [1.0, 1.0, 1.0]
+top = [0.5, 0.7, 1.0]
+
+[materials.ground]
+type = "diffuse"
+albedo = { even = [0.2, 0.3, 0.1], odd = [0.9, 0.9, 0.9], scale = 1.0 }
+
+[materials.glass]
+type = "glass"
+ior = 1.5
+
+[materials.big_diffuse]
+type = "diffuse"
+albedo = [0.4, 0.2, 0.1]
+
+[materials.big_metal]
+type = "metal"
+albedo = [0.7, 0.6, 0.5]
+
+[materials.m1]
+type = "diffuse"
+albedo = [0.164, 0.604, 0.037]
+
+[materials.m2]
+type = "diffuse"
+albedo = [0.005, 0.354, 0.13]
+
+[materials.m3]
+type = "metal"
+albedo = [0.849, 0.67, 0.578]
+fuzz = 0.479
+
+[materials.m4]
+type = "diffuse"
+albedo = [0.512, 0.589, 0.522]
+
+[materials.m5]
+type = "diffuse"
+albedo = [0.533, 0.407, 0.01]
+
+[materials.m6]
+type = "diffuse"
+albedo = [0.028, 0.232, 0.078]
+
+[materials.m7]
+type = "diffuse"
+albedo = [0.104, 0.119, 0.375]
+
+[materials.m8]
+type = "diffuse"
+albedo = [0.654, 0.007, 0.084]
+
+[materials.m9]
+type = "diffuse"
+albedo = [0.206, 0.362, 0.122]
+
+[materials.m10]
+type = "diffuse"
+albedo = [0.525, 0.088, 0.508]
+
+[materials.m11]
+type = "diffuse"
+albedo = [0.497, 0.027, 0.38]
+
+[materials.m12]
+type = "diffuse"
+albedo = [0.008, 0.366, 0.171]
+
+[materials.m13]
+type = "diffuse"
+albedo = [0.835, 0.132, 0.163]
+
+[materials.m14]
+type = "metal"
+albedo = [0.804, 0.576, 0.881]
+fuzz = 0.27
+
+[materials.m15]
+type = "metal"
+albedo = [0.662, 0.51, 0.965]
+fuzz = 0.439
+
+[materials.m16]
+type = "metal"
+albedo = [0.939, 0.973, 0.543]
+fuzz = 0.243
+
+[materials.m17]
+type = "diffuse"
+albedo = [0.061, 0.146, 0.369]
+
+[materials.m18]
+type = "diffuse"
+albedo = [0.063, 0.647, 0.227]
+
+[materials.m19]
+type = "diffuse"
+albedo = [0.135, 0.016, 0.144]
+
+[materials.m21]
+type = "diffuse"
+albedo = [0.124, 0.27, 0.634]
+
+[materials.m22]
+type = "diffuse"
+albedo = [0.198, 0.491, 0.097]
+
+[materials.m23]
+type = "diffuse"
+albedo = [0.047, 0.189, 0.07]
+
+[materials.m25]
+type = "diffuse"
+albedo = [0.81, 0.786, 0.081]
+
+[materials.m26]
+type = "diffuse"
+albedo = [0.373, 0.208, 0.192]
+
+[materials.m28]
+type = "diffuse"
+albedo = [0.561, 0.406, 0.033]
+
+[materials.m29]
+type = "diffuse"
+albedo = [0.077, 0.111, 0.159]
+
+[materials.m30]
+type = "diffuse"
+albedo = [0.368, 0.245, 0.489]
+
+[materials.m31]
+type = "diffuse"
+albedo = [0.266, 0.095, 0.055]
+
+[materials.m32]
+type = "diffuse"
+albedo = [0.016, 0.248, 0.775]
+
+[materials.m33]
+type = "diffuse"
+albedo = [0.43, 0.646, 0.006]
+
+[materials.m34]
+type = "diffuse"
+albedo = [0.016, 0.059, 0.165]
+
+[materials.m35]
+type = "diffuse"
+albedo = [0.129, 0.766, 0.039]
+
+[materials.m36]
+type = "diffuse"
+albedo = [0.167, 0.409, 0.004]
+
+[materials.m37]
+type = "diffuse"
+albedo = [0.455, 0.086, 0.039]
+
+[materials.m38]
+type = "metal"
+albedo = [0.949, 0.605, 0.625]
+fuzz = 0.051
+
+[materials.m39]
+type = "metal"
+albedo = [0.81, 0.577, 0.965]
+fuzz = 0.432
+
+[materials.m40]
+type = "emissive"
+color = [1.0, 0.45, 0.1]
+strength = 4
+
+[materials.m41]
+type = "diffuse"
+albedo = [0.276, 0.182, 0.112]
+
+[materials.m42]
+type = "diffuse"
+albedo = [0.183, 0.287, 0.194]
+
+[materials.m43]
+type = "diffuse"
+albedo = [0.054, 0.179, 0.573]
+
+[materials.m44]
+type = "diffuse"
+albedo = [0.152, 0.038, 0.206]
+
+[materials.m45]
+type = "metal"
+albedo = [0.558, 0.95, 0.595]
+fuzz = 0.022
+
+[materials.m46]
+type = "diffuse"
+albedo = [0.646, 0.145, 0.409]
+
+[materials.m48]
+type = "diffuse"
+albedo = [0.218, 0.387, 0.128]
+
+[materials.m49]
+type = "diffuse"
+albedo = [0.231, 0.253, 0.165]
+
+[materials.m50]
+type = "diffuse"
+albedo = [0.345, 0.762, 0.485]
+
+[materials.m51]
+type = "diffuse"
+albedo = [0.089, 0.073, 0.119]
+
+[materials.m52]
+type = "diffuse"
+albedo = [0.35, 0.51, 0.276]
+
+[materials.m53]
+type = "diffuse"
+albedo = [0.768, 0.689, 0.176]
+
+[materials.m54]
+type = "diffuse"
+albedo = [0.111, 0.062, 0.297]
+
+[materials.m55]
+type = "diffuse"
+albedo = [0.727, 0.387, 0.071]
+
+[materials.m56]
+type = "metal"
+albedo = [0.92, 0.639, 0.889]
+fuzz = 0.242
+
+[materials.m57]
+type = "diffuse"
+albedo = [0.079, 0.072, 0.058]
+
+[materials.m58]
+type = "diffuse"
+albedo = [0.154, 0.052, 0.3]
+
+[materials.m60]
+type = "diffuse"
+albedo = [0.116, 0.745, 0.395]
+
+[materials.m61]
+type = "metal"
+albedo = [0.636, 0.743, 0.694]
+fuzz = 0.334
+
+[materials.m62]
+type = "metal"
+albedo = [0.96, 0.99, 0.767]
+fuzz = 0.453
+
+[materials.m63]
+type = "diffuse"
+albedo = [0.372, 0.047, 0.149]
+
+[materials.m64]
+type = "diffuse"
+albedo = [0.401, 0.393, 0.039]
+
+[materials.m67]
+type = "diffuse"
+albedo = [0.113, 0.108, 0.119]
+
+[materials.m68]
+type = "diffuse"
+albedo = [0.559, 0.051, 0.538]
+
+[materials.m69]
+type = "diffuse"
+albedo = [0.187, 0.492, 0.169]
+
+[materials.m70]
+type = "diffuse"
+albedo = [0.451, 0.022, 0.046]
+
+[materials.m71]
+type = "diffuse"
+albedo = [0.213, 0.323, 0.07]
+
+[materials.m72]
+type = "diffuse"
+albedo = [0.566, 0.36, 0.489]
+
+[materials.m73]
+type = "diffuse"
+albedo = [0.126, 0.428, 0.225]
+
+[materials.m74]
+type = "diffuse"
+albedo = [0.092, 0.167, 0.489]
+
+[materials.m75]
+type = "diffuse"
+albedo = [0.226, 0.114, 0.319]
+
+[materials.m76]
+type = "diffuse"
+albedo = [0.162, 0.204, 0.343]
+
+[materials.m77]
+type = "diffuse"
+albedo = [0.071, 0.228, 0.706]
+
+[materials.m78]
+type = "diffuse"
+albedo = [0.163, 0.454, 0.816]
+
+[materials.m79]
+type = "diffuse"
+albedo = [0.09, 0.002, 0.276]
+
+[materials.m80]
+type = "diffuse"
+albedo = [0.003, 0.163, 0.244]
+
+[materials.m81]
+type = "metal"
+albedo = [0.746, 0.789, 0.843]
+fuzz = 0.076
+
+[materials.m82]
+type = "metal"
+albedo = [0.624, 0.779, 0.708]
+fuzz = 0.298
+
+[materials.m83]
+type = "diffuse"
+albedo = [0.27, 0.252, 0.034]
+
+[materials.m85]
+type = "diffuse"
+albedo = [0.132, 0.064, 0.324]
+
+[materials.m86]
+type = "diffuse"
+albedo = [0.061, 0.062, 0.467]
+
+[materials.m87]
+type = "metal"
+albedo = [0.612, 0.574, 0.633]
+fuzz = 0.071
+
+[materials.m88]
+type = "diffuse"
+albedo = [0.759, 0.206, 0.122]
+
+[materials.m89]
+type = "diffuse"
+albedo = [0.532, 0.443, 0.006]
+
+[materials.m90]
+type = "diffuse"
+albedo = [0.016, 0.473, 0.134]
+
+[materials.m91]
+type = "diffuse"
+albedo = [0.435, 0.789, 0.192]
+
+[materials.m92]
+type = "diffuse"
+albedo = [0.204, 0.265, 0.028]
+
+[materials.m93]
+type = "diffuse"
+albedo = [0.668, 0.001, 0.402]
+
+[materials.m94]
+type = "diffuse"
+albedo = [0.22, 0.014, 0.038]
+
+[materials.m95]
+type = "metal"
+albedo = [0.815, 0.9, 0.855]
+fuzz = 0.155
+
+[materials.m96]
+type = "diffuse"
+albedo = [0.095, 0.613, 0.144]
+
+[materials.m97]
+type = "diffuse"
+albedo = [0.228, 0.066, 0.114]
+
+[materials.m98]
+type = "diffuse"
+albedo = [0.66, 0.268, 0.001]
+
+[materials.m99]
+type = "diffuse"
+albedo = [0.571, 0.216, 0.254]
+
+[materials.m100]
+type = "diffuse"
+albedo = [0.234, 0.328, 0.131]
+
+[materials.m101]
+type = "diffuse"
+albedo = [0.783, 0.099, 0.122]
+
+[materials.m103]
+type = "metal"
+albedo = [0.508, 0.572, 0.935]
+fuzz = 0.485
+
+[materials.m104]
+type = "diffuse"
+albedo = [0.248, 0.026, 0.36]
+
+[materials.m106]
+type = "diffuse"
+albedo = [0.161, 0.065, 0.088]
+
+[materials.m107]
+type = "metal"
+albedo = [0.583, 0.65, 0.514]
+fuzz = 0.162
+
+[materials.m108]
+type = "diffuse"
+albedo = [0.101, 0.123, 0.107]
+
+[materials.m109]
+type = "diffuse"
+albedo = [0.135, 0.293, 0.599]
+
+[materials.m110]
+type = "diffuse"
+albedo = [0.07, 0.295, 0.664]
+
+[materials.m111]
+type = "diffuse"
+albedo = [0.091, 0.137, 0.207]
+
+[materials.m112]
+type = "diffuse"
+albedo = [0.007, 0.758, 0.679]
+
+[materials.m113]
+type = "metal"
+albedo = [0.615, 0.901, 0.61]
+fuzz = 0.095
+
+[materials.m114]
+type = "diffuse"
+albedo = [0.093, 0.061, 0.031]
+
+[materials.m115]
+type = "diffuse"
+albedo = [0.297, 0.083, 0.689]
+
+[materials.m116]
+type = "diffuse"
+albedo = [0.15, 0.913, 0.257]
+
+[materials.m117]
+type = "metal"
+albedo = [0.877, 0.613, 0.838]
+fuzz = 0.337
+
+[materials.m118]
+type = "diffuse"
+albedo = [0.036, 0.033, 0.276]
+
+[materials.m119]
+type = "diffuse"
+albedo = [0.251, 0.292, 0.309]
+
+[materials.m120]
+type = "diffuse"
+albedo = [0.325, 0.076, 0.002]
+
+[materials.m121]
+type = "emissive"
+color = [1.0, 0.2, 0.5]
+strength = 4
+
+[materials.m122]
+type = "diffuse"
+albedo = [0.703, 0.311, 0.064]
+
+[materials.m123]
+type = "diffuse"
+albedo = [0.031, 0.164, 0.813]
+
+[materials.m124]
+type = "diffuse"
+albedo = [0.351, 0.076, 0.104]
+
+[materials.m125]
+type = "diffuse"
+albedo = [0.013, 0.192, 0.071]
+
+[materials.m126]
+type = "diffuse"
+albedo = [0.188, 0.048, 0.003]
+
+[materials.m127]
+type = "metal"
+albedo = [0.625, 0.587, 0.831]
+fuzz = 0.013
+
+[materials.m128]
+type = "diffuse"
+albedo = [0.056, 0.039, 0.392]
+
+[materials.m129]
+type = "diffuse"
+albedo = [0.055, 0.041, 0.679]
+
+[materials.m130]
+type = "diffuse"
+albedo = [0.029, 0.276, 0.446]
+
+[materials.m131]
+type = "diffuse"
+albedo = [0.018, 0.347, 0.323]
+
+[materials.m132]
+type = "diffuse"
+albedo = [0.07, 0.555, 0.554]
+
+[materials.m133]
+type = "diffuse"
+albedo = [0.154, 0.04, 0.284]
+
+[materials.m134]
+type = "diffuse"
+albedo = [0.056, 0.009, 0.6]
+
+[materials.m135]
+type = "diffuse"
+albedo = [0.04, 0.235, 0.651]
+
+[materials.m136]
+type = "diffuse"
+albedo = [0.203, 0.14, 0.024]
+
+[materials.m137]
+type = "metal"
+albedo = [0.787, 0.904, 0.923]
+fuzz = 0.487
+
+[materials.m138]
+type = "metal"
+albedo = [0.513, 0.965, 0.915]
+fuzz = 0.134
+
+[materials.m139]
+type = "diffuse"
+albedo = [0.002, 0.493, 0.057]
+
+[materials.m140]
+type = "diffuse"
+albedo = [0.09, 0.126, 0.561]
+
+[materials.m141]
+type = "diffuse"
+albedo = [0.097, 0.183, 0.321]
+
+[materials.m142]
+type = "diffuse"
+albedo = [0.049, 0.192, 0.325]
+
+[materials.m143]
+type = "diffuse"
+albedo = [0.002, 0.029, 0.084]
+
+[materials.m144]
+type = "diffuse"
+albedo = [0.268, 0.417, 0.058]
+
+[materials.m145]
+type = "metal"
+albedo = [0.961, 0.931, 0.788]
+fuzz = 0.287
+
+[materials.m146]
+type = "diffuse"
+albedo = [0.007, 0.495, 0.765]
+
+[materials.m147]
+type = "diffuse"
+albedo = [0.309, 0.123, 0.113]
+
+[materials.m148]
+type = "diffuse"
+albedo = [0.462, 0.254, 0.667]
+
+[materials.m149]
+type = "diffuse"
+albedo = [0.458, 0.116, 0.382]
+
+[materials.m150]
+type = "metal"
+albedo = [0.962, 0.782, 0.818]
+fuzz = 0.312
+
+[materials.m151]
+type = "metal"
+albedo = [0.534, 0.721, 0.651]
+fuzz = 0.137
+
+[materials.m152]
+type = "diffuse"
+albedo = [0.026, 0.064, 0.739]
+
+[materials.m153]
+type = "diffuse"
+albedo = [0.439, 0.403, 0.528]
+
+[materials.m154]
+type = "diffuse"
+albedo = [0.006, 0.309, 0.36]
+
+[materials.m155]
+type = "diffuse"
+albedo = [0.23, 0.059, 0.116]
+
+[materials.m156]
+type = "diffuse"
+albedo = [0.043, 0.064, 0.206]
+
+[materials.m157]
+type = "diffuse"
+albedo = [0.194, 0.049, 0.676]
+
+[materials.m158]
+type = "diffuse"
+albedo = [0.117, 0.644, 0.555]
+
+[materials.m159]
+type = "diffuse"
+albedo = [0.274, 0.131, 0.039]
+
+[materials.m161]
+type = "diffuse"
+albedo = [0.078, 0.738, 0.013]
+
+[materials.m162]
+type = "metal"
+albedo = [0.581, 0.916, 0.886]
+fuzz = 0.405
+
+[materials.m163]
+type = "diffuse"
+albedo = [0.161, 0.127, 0.336]
+
+[materials.m164]
+type = "diffuse"
+albedo = [0.392, 0.348, 0.454]
+
+[materials.m165]
+type = "diffuse"
+albedo = [0.789, 0.111, 0.16]
+
+[materials.m166]
+type = "metal"
+albedo = [0.923, 0.926, 0.643]
+fuzz = 0.382
+
+[materials.m167]
+type = "diffuse"
+albedo = [0.414, 0.1, 0.009]
+
+[materials.m168]
+type = "diffuse"
+albedo = [0.373, 0.026, 0.545]
+
+[materials.m169]
+type = "metal"
+albedo = [0.915, 0.848, 0.569]
+fuzz = 0.353
+
+[materials.m170]
+type = "diffuse"
+albedo = [0.214, 0.399, 0.059]
+
+[materials.m171]
+type = "diffuse"
+albedo = [0.333, 0.051, 0.54]
+
+[materials.m172]
+type = "diffuse"
+albedo = [0.062, 0.148, 0.277]
+
+[materials.m173]
+type = "diffuse"
+albedo = [0.267, 0.548, 0.184]
+
+[materials.m174]
+type = "diffuse"
+albedo = [0.013, 0.253, 0.485]
+
+[materials.m175]
+type = "diffuse"
+albedo = [0.444, 0.136, 0.323]
+
+[materials.m176]
+type = "diffuse"
+albedo = [0.355, 0.013, 0.008]
+
+[materials.m178]
+type = "diffuse"
+albedo = [0.068, 0.676, 0.041]
+
+[materials.m179]
+type = "diffuse"
+albedo = [0.346, 0.483, 0.46]
+
+[materials.m180]
+type = "diffuse"
+albedo = [0.048, 0.449, 0.026]
+
+[materials.m181]
+type = "diffuse"
+albedo = [0.294, 0.015, 0.307]
+
+[materials.m182]
+type = "emissive"
+color = [1.0, 0.45, 0.1]
+strength = 4
+
+[materials.m183]
+type = "diffuse"
+albedo = [0.544, 0.136, 0.475]
+
+[materials.m184]
+type = "diffuse"
+albedo = [0.14, 0.343, 0.644]
+
+[materials.m185]
+type = "diffuse"
+albedo = [0.211, 0.162, 0.083]
+
+[materials.m186]
+type = "diffuse"
+albedo = [0.068, 0.445, 0.262]
+
+[materials.m187]
+type = "diffuse"
+albedo = [0.406, 0.039, 0.577]
+
+[materials.m188]
+type = "diffuse"
+albedo = [0.483, 0.606, 0.591]
+
+[materials.m189]
+type = "metal"
+albedo = [0.6, 0.569, 0.895]
+fuzz = 0.013
+
+[materials.m190]
+type = "diffuse"
+albedo = [0.338, 0.027, 0.719]
+
+[materials.m191]
+type = "diffuse"
+albedo = [0.072, 0.289, 0.234]
+
+[materials.m192]
+type = "metal"
+albedo = [0.591, 0.983, 0.716]
+fuzz = 0.455
+
+[materials.m193]
+type = "diffuse"
+albedo = [0.053, 0.245, 0.842]
+
+[materials.m194]
+type = "metal"
+albedo = [0.775, 0.563, 0.651]
+fuzz = 0.267
+
+[materials.m195]
+type = "diffuse"
+albedo = [0.102, 0.436, 0.475]
+
+[materials.m196]
+type = "metal"
+albedo = [0.821, 0.788, 0.826]
+fuzz = 0.383
+
+[materials.m197]
+type = "diffuse"
+albedo = [0.182, 0.462, 0.551]
+
+[materials.m198]
+type = "diffuse"
+albedo = [0.213, 0.124, 0.225]
+
+[materials.m199]
+type = "diffuse"
+albedo = [0.048, 0.179, 0.125]
+
+[materials.m200]
+type = "diffuse"
+albedo = [0.236, 0.215, 0.052]
+
+[materials.m201]
+type = "diffuse"
+albedo = [0.256, 0.154, 0.022]
+
+[materials.m202]
+type = "diffuse"
+albedo = [0.018, 0.437, 0.308]
+
+[materials.m203]
+type = "diffuse"
+albedo = [0.642, 0.28, 0.228]
+
+[materials.m204]
+type = "diffuse"
+albedo = [0.385, 0.277, 0.081]
+
+[materials.m205]
+type = "emissive"
+color = [0.2, 0.6, 1.0]
+strength = 4
+
+[materials.m206]
+type = "diffuse"
+albedo = [0.242, 0.002, 0.574]
+
+[materials.m207]
+type = "diffuse"
+albedo = [0.13, 0.125, 0.519]
+
+[materials.m208]
+type = "diffuse"
+albedo = [0.276, 0.008, 0.036]
+
+[materials.m209]
+type = "diffuse"
+albedo = [0.549, 0.158, 0.637]
+
+[materials.m210]
+type = "diffuse"
+albedo = [0.252, 0.559, 0.312]
+
+[materials.m211]
+type = "diffuse"
+albedo = [0.084, 0.173, 0.102]
+
+[materials.m212]
+type = "diffuse"
+albedo = [0.513, 0.291, 0.477]
+
+[materials.m213]
+type = "diffuse"
+albedo = [0.291, 0.586, 0.547]
+
+[materials.m214]
+type = "diffuse"
+albedo = [0.083, 0.925, 0.544]
+
+[materials.m215]
+type = "diffuse"
+albedo = [0.524, 0.208, 0.312]
+
+[materials.m216]
+type = "metal"
+albedo = [0.887, 0.573, 0.521]
+fuzz = 0.478
+
+[materials.m217]
+type = "diffuse"
+albedo = [0.16, 0.224, 0.153]
+
+[materials.m218]
+type = "diffuse"
+albedo = [0.046, 0.053, 0.033]
+
+[materials.m219]
+type = "diffuse"
+albedo = [0.943, 0.103, 0.419]
+
+[materials.m220]
+type = "diffuse"
+albedo = [0.017, 0.501, 0.172]
+
+[materials.m221]
+type = "metal"
+albedo = [0.709, 0.919, 0.967]
+fuzz = 0.018
+
+[materials.m222]
+type = "metal"
+albedo = [0.875, 0.936, 0.645]
+fuzz = 0.019
+
+[materials.m223]
+type = "diffuse"
+albedo = [0.152, 0.336, 0.119]
+
+[materials.m224]
+type = "diffuse"
+albedo = [0.242, 0.466, 0.005]
+
+[materials.m225]
+type = "diffuse"
+albedo = [0.39, 0.173, 0.131]
+
+[materials.m226]
+type = "diffuse"
+albedo = [0.006, 0.171, 0.088]
+
+[materials.m227]
+type = "diffuse"
+albedo = [0.085, 0.311, 0.11]
+
+[materials.m229]
+type = "diffuse"
+albedo = [0.081, 0.458, 0.45]
+
+[materials.m230]
+type = "diffuse"
+albedo = [0.607, 0.629, 0.405]
+
+[materials.m231]
+type = "metal"
+albedo = [0.681, 0.959, 0.556]
+fuzz = 0.414
+
+[materials.m233]
+type = "diffuse"
+albedo = [0.488, 0.439, 0.025]
+
+[materials.m234]
+type = "diffuse"
+albedo = [0.376, 0.007, 0.001]
+
+[materials.m235]
+type = "diffuse"
+albedo = [0.379, 0.054, 0.466]
+
+[materials.m236]
+type = "diffuse"
+albedo = [0.468, 0.361, 0.4]
+
+[materials.m239]
+type = "metal"
+albedo = [0.697, 0.564, 0.989]
+fuzz = 0.417
+
+[materials.m240]
+type = "metal"
+albedo = [0.86, 0.712, 0.69]
+fuzz = 0.115
+
+[materials.m241]
+type = "diffuse"
+albedo = [0.67, 0.021, 0.576]
+
+[materials.m242]
+type = "metal"
+albedo = [0.797, 0.723, 0.836]
+fuzz = 0.436
+
+[materials.m243]
+type = "diffuse"
+albedo = [0.407, 0.109, 0.233]
+
+[materials.m245]
+type = "metal"
+albedo = [0.938, 0.993, 0.761]
+fuzz = 0.207
+
+[materials.m246]
+type = "diffuse"
+albedo = [0.129, 0.377, 0.016]
+
+[materials.m247]
+type = "diffuse"
+albedo = [0.284, 0.055, 0.13]
+
+[materials.m248]
+type = "diffuse"
+albedo = [0.027, 0.172, 0.206]
+
+[materials.m249]
+type = "diffuse"
+albedo = [0.167, 0.444, 0.019]
+
+[materials.m250]
+type = "diffuse"
+albedo = [0.473, 0.146, 0.189]
+
+[materials.m251]
+type = "diffuse"
+albedo = [0.141, 0.563, 0.636]
+
+[materials.m252]
+type = "diffuse"
+albedo = [0.091, 0.302, 0.111]
+
+[materials.m253]
+type = "metal"
+albedo = [0.861, 0.881, 0.66]
+fuzz = 0.102
+
+[materials.m254]
+type = "diffuse"
+albedo = [0.012, 0.323, 0.213]
+
+[materials.m255]
+type = "diffuse"
+albedo = [0.135, 0.318, 0.373]
+
+[materials.m256]
+type = "diffuse"
+albedo = [0.258, 0.076, 0.164]
+
+[materials.m257]
+type = "emissive"
+color = [1.0, 0.45, 0.1]
+strength = 4
+
+[materials.m259]
+type = "diffuse"
+albedo = [0.006, 0.189, 0.412]
+
+[materials.m260]
+type = "diffuse"
+albedo = [0.004, 0.006, 0.269]
+
+[materials.m261]
+type = "diffuse"
+albedo = [0.733, 0.01, 0.029]
+
+[materials.m262]
+type = "diffuse"
+albedo = [0.148, 0.229, 0.224]
+
+[materials.m263]
+type = "diffuse"
+albedo = [0.652, 0.035, 0.031]
+
+[materials.m264]
+type = "diffuse"
+albedo = [0.34, 0.485, 0.05]
+
+[materials.m265]
+type = "diffuse"
+albedo = [0.422, 0.003, 0.832]
+
+[materials.m266]
+type = "diffuse"
+albedo = [0.302, 0.442, 0.284]
+
+[materials.m267]
+type = "diffuse"
+albedo = [0.325, 0.297, 0.106]
+
+[materials.m268]
+type = "emissive"
+color = [0.2, 0.6, 1.0]
+strength = 4
+
+[materials.m269]
+type = "diffuse"
+albedo = [0.262, 0.379, 0.023]
+
+[materials.m270]
+type = "diffuse"
+albedo = [0.335, 0.294, 0.057]
+
+[materials.m271]
+type = "diffuse"
+albedo = [0.013, 0.451, 0.234]
+
+[materials.m272]
+type = "diffuse"
+albedo = [0.097, 0.025, 0.249]
+
+[materials.m273]
+type = "diffuse"
+albedo = [0.056, 0.125, 0.113]
+
+[materials.m274]
+type = "diffuse"
+albedo = [0.559, 0.065, 0.042]
+
+[materials.m275]
+type = "diffuse"
+albedo = [0.204, 0.019, 0.154]
+
+[materials.m276]
+type = "diffuse"
+albedo = [0.289, 0.206, 0.265]
+
+[materials.m277]
+type = "diffuse"
+albedo = [0.133, 0.304, 0.063]
+
+[materials.m279]
+type = "diffuse"
+albedo = [0.091, 0.321, 0.064]
+
+[materials.m280]
+type = "diffuse"
+albedo = [0.524, 0.327, 0.128]
+
+[materials.m281]
+type = "diffuse"
+albedo = [0.204, 0.153, 0.471]
+
+[materials.m282]
+type = "metal"
+albedo = [0.74, 0.7, 0.753]
+fuzz = 0.46
+
+[materials.m283]
+type = "diffuse"
+albedo = [0.322, 0.343, 0.065]
+
+[materials.m284]
+type = "diffuse"
+albedo = [0.044, 0.271, 0.727]
+
+[materials.m285]
+type = "diffuse"
+albedo = [0.265, 0.334, 0.174]
+
+[materials.m286]
+type = "metal"
+albedo = [0.672, 0.512, 0.552]
+fuzz = 0.208
+
+[materials.m288]
+type = "diffuse"
+albedo = [0.1, 0.209, 0.222]
+
+[materials.m289]
+type = "diffuse"
+albedo = [0.55, 0.111, 0.24]
+
+[materials.m290]
+type = "diffuse"
+albedo = [0.222, 0.075, 0.277]
+
+[materials.m291]
+type = "diffuse"
+albedo = [0.23, 0.145, 0.608]
+
+[materials.m292]
+type = "diffuse"
+albedo = [0.061, 0.12, 0.455]
+
+[materials.m293]
+type = "diffuse"
+albedo = [0.204, 0.522, 0.574]
+
+[materials.m294]
+type = "diffuse"
+albedo = [0.016, 0.056, 0.354]
+
+[materials.m295]
+type = "diffuse"
+albedo = [0.118, 0.447, 0.555]
+
+[materials.m296]
+type = "diffuse"
+albedo = [0.024, 0.003, 0.111]
+
+[materials.m298]
+type = "diffuse"
+albedo = [0.04, 0.023, 0.08]
+
+[materials.m299]
+type = "diffuse"
+albedo = [0.569, 0.062, 0.089]
+
+[materials.m300]
+type = "metal"
+albedo = [0.521, 0.859, 0.773]
+fuzz = 0.495
+
+[materials.m301]
+type = "diffuse"
+albedo = [0.298, 0.157, 0.359]
+
+[materials.m302]
+type = "emissive"
+color = [1.0, 0.2, 0.5]
+strength = 4
+
+[materials.m303]
+type = "diffuse"
+albedo = [0.105, 0.029, 0.012]
+
+[materials.m304]
+type = "diffuse"
+albedo = [0.228, 0.077, 0.846]
+
+[materials.m305]
+type = "diffuse"
+albedo = [0.722, 0.861, 0.11]
+
+[materials.m306]
+type = "diffuse"
+albedo = [0.515, 0.283, 0.111]
+
+[materials.m307]
+type = "diffuse"
+albedo = [0.048, 0.261, 0.351]
+
+[materials.m308]
+type = "diffuse"
+albedo = [0.536, 0.304, 0.023]
+
+[materials.m309]
+type = "diffuse"
+albedo = [0.057, 0.28, 0.327]
+
+[materials.m310]
+type = "diffuse"
+albedo = [0.005, 0.36, 0.107]
+
+[materials.m311]
+type = "diffuse"
+albedo = [0.139, 0.086, 0.148]
+
+[materials.m312]
+type = "diffuse"
+albedo = [0.336, 0.066, 0.214]
+
+[materials.m313]
+type = "diffuse"
+albedo = [0.001, 0.03, 0.006]
+
+[materials.m314]
+type = "diffuse"
+albedo = [0.056, 0.027, 0.075]
+
+[materials.m315]
+type = "diffuse"
+albedo = [0.583, 0.132, 0.076]
+
+[materials.m316]
+type = "diffuse"
+albedo = [0.454, 0.062, 0.59]
+
+[materials.m317]
+type = "diffuse"
+albedo = [0.226, 0.303, 0.039]
+
+[materials.m318]
+type = "diffuse"
+albedo = [0.473, 0.585, 0.199]
+
+[materials.m319]
+type = "diffuse"
+albedo = [0.472, 0.056, 0.314]
+
+[materials.m320]
+type = "emissive"
+color = [1.0, 0.45, 0.1]
+strength = 4
+
+[materials.m321]
+type = "diffuse"
+albedo = [0.094, 0.465, 0.043]
+
+[materials.m322]
+type = "diffuse"
+albedo = [0.378, 0.204, 0.325]
+
+[materials.m323]
+type = "diffuse"
+albedo = [0.013, 0.073, 0.151]
+
+[materials.m324]
+type = "diffuse"
+albedo = [0.418, 0.136, 0.228]
+
+[materials.m325]
+type = "diffuse"
+albedo = [0.034, 0.438, 0.002]
+
+[materials.m326]
+type = "diffuse"
+albedo = [0.179, 0.213, 0.279]
+
+[materials.m327]
+type = "metal"
+albedo = [0.95, 0.668, 0.715]
+fuzz = 0.262
+
+[materials.m328]
+type = "diffuse"
+albedo = [0.253, 0.048, 0.026]
+
+[materials.m329]
+type = "metal"
+albedo = [0.558, 0.87, 0.501]
+fuzz = 0.429
+
+[materials.m330]
+type = "diffuse"
+albedo = [0.165, 0.034, 0.573]
+
+[materials.m331]
+type = "diffuse"
+albedo = [0.293, 0.472, 0.08]
+
+[materials.m332]
+type = "diffuse"
+albedo = [0.018, 0.76, 0.24]
+
+[materials.m333]
+type = "diffuse"
+albedo = [0.229, 0.179, 0.358]
+
+[materials.m334]
+type = "emissive"
+color = [1.0, 0.2, 0.5]
+strength = 4
+
+[materials.m335]
+type = "metal"
+albedo = [0.705, 0.616, 0.673]
+fuzz = 0.42
+
+[materials.m336]
+type = "metal"
+albedo = [0.829, 0.925, 0.864]
+fuzz = 0.052
+
+[materials.m337]
+type = "diffuse"
+albedo = [0.06, 0.066, 0.827]
+
+[materials.m338]
+type = "diffuse"
+albedo = [0.083, 0.013, 0.061]
+
+[materials.m339]
+type = "diffuse"
+albedo = [0.062, 0.252, 0.515]
+
+[materials.m340]
+type = "diffuse"
+albedo = [0.158, 0.091, 0.077]
+
+[materials.m341]
+type = "diffuse"
+albedo = [0.064, 0.032, 0.108]
+
+[materials.m342]
+type = "metal"
+albedo = [0.918, 0.664, 0.546]
+fuzz = 0.124
+
+[materials.m343]
+type = "diffuse"
+albedo = [0.258, 0.013, 0.338]
+
+[materials.m344]
+type = "diffuse"
+albedo = [0.002, 0.816, 0.108]
+
+[materials.m345]
+type = "diffuse"
+albedo = [0.151, 0.018, 0.058]
+
+[materials.m346]
+type = "diffuse"
+albedo = [0.275, 0.02, 0.096]
+
+[materials.m347]
+type = "metal"
+albedo = [0.842, 0.586, 0.607]
+fuzz = 0.094
+
+[materials.m348]
+type = "diffuse"
+albedo = [0.152, 0.122, 0.034]
+
+[materials.m349]
+type = "diffuse"
+albedo = [0.465, 0.506, 0.786]
+
+[materials.m350]
+type = "metal"
+albedo = [0.742, 0.956, 0.751]
+fuzz = 0.194
+
+[materials.m351]
+type = "diffuse"
+albedo = [0.697, 0.058, 0.406]
+
+[materials.m352]
+type = "emissive"
+color = [1.0, 0.2, 0.5]
+strength = 4
+
+[materials.m353]
+type = "diffuse"
+albedo = [0.563, 0.546, 0.382]
+
+[materials.m355]
+type = "diffuse"
+albedo = [0.212, 0.247, 0.081]
+
+[materials.m357]
+type = "emissive"
+color = [1.0, 0.45, 0.1]
+strength = 4
+
+[materials.m358]
+type = "diffuse"
+albedo = [0.0, 0.185, 0.094]
+
+[materials.m360]
+type = "diffuse"
+albedo = [0.655, 0.827, 0.352]
+
+[materials.m361]
+type = "diffuse"
+albedo = [0.021, 0.751, 0.624]
+
+[materials.m362]
+type = "diffuse"
+albedo = [0.731, 0.131, 0.054]
+
+[materials.m363]
+type = "diffuse"
+albedo = [0.9, 0.389, 0.031]
+
+[materials.m364]
+type = "diffuse"
+albedo = [0.125, 0.132, 0.177]
+
+[materials.m365]
+type = "emissive"
+color = [1.0, 0.45, 0.1]
+strength = 4
+
+[materials.m366]
+type = "metal"
+albedo = [0.668, 0.506, 0.605]
+fuzz = 0.347
+
+[materials.m367]
+type = "diffuse"
+albedo = [0.021, 0.07, 0.365]
+
+[materials.m368]
+type = "diffuse"
+albedo = [0.456, 0.171, 0.361]
+
+[materials.m369]
+type = "diffuse"
+albedo = [0.036, 0.143, 0.071]
+
+[materials.m370]
+type = "emissive"
+color = [0.2, 0.6, 1.0]
+strength = 4
+
+[materials.m371]
+type = "diffuse"
+albedo = [0.264, 0.018, 0.399]
+
+[materials.m372]
+type = "diffuse"
+albedo = [0.196, 0.038, 0.27]
+
+[materials.m373]
+type = "diffuse"
+albedo = [0.515, 0.047, 0.132]
+
+[materials.m374]
+type = "emissive"
+color = [0.2, 0.6, 1.0]
+strength = 4
+
+[materials.m375]
+type = "diffuse"
+albedo = [0.249, 0.142, 0.008]
+
+[materials.m376]
+type = "diffuse"
+albedo = [0.085, 0.067, 0.54]
+
+[materials.m377]
+type = "diffuse"
+albedo = [0.024, 0.505, 0.643]
+
+[materials.m378]
+type = "diffuse"
+albedo = [0.337, 0.02, 0.295]
+
+[materials.m379]
+type = "emissive"
+color = [0.2, 0.6, 1.0]
+strength = 4
+
+[materials.m380]
+type = "diffuse"
+albedo = [0.102, 0.418, 0.434]
+
+[materials.m381]
+type = "diffuse"
+albedo = [0.833, 0.026, 0.13]
+
+[materials.m382]
+type = "diffuse"
+albedo = [0.49, 0.219, 0.061]
+
+[materials.m383]
+type = "diffuse"
+albedo = [0.52, 0.029, 0.184]
+
+[materials.m384]
+type = "diffuse"
+albedo = [0.023, 0.04, 0.422]
+
+[materials.m385]
+type = "diffuse"
+albedo = [0.177, 0.826, 0.017]
+
+[materials.m386]
+type = "diffuse"
+albedo = [0.068, 0.117, 0.432]
+
+[materials.m387]
+type = "metal"
+albedo = [0.823, 0.594, 0.606]
+fuzz = 0.412
+
+[materials.m388]
+type = "diffuse"
+albedo = [0.423, 0.049, 0.069]
+
+[materials.m389]
+type = "metal"
+albedo = [0.596, 0.916, 0.918]
+fuzz = 0.125
+
+[materials.m390]
+type = "diffuse"
+albedo = [0.226, 0.321, 0.004]
+
+[materials.m391]
+type = "diffuse"
+albedo = [0.511, 0.057, 0.67]
+
+[materials.m392]
+type = "diffuse"
+albedo = [0.093, 0.827, 0.439]
+
+[materials.m393]
+type = "diffuse"
+albedo = [0.599, 0.008, 0.389]
+
+[materials.m394]
+type = "diffuse"
+albedo = [0.295, 0.272, 0.131]
+
+[materials.m395]
+type = "diffuse"
+albedo = [0.327, 0.052, 0.559]
+
+[materials.m396]
+type = "diffuse"
+albedo = [0.032, 0.063, 0.552]
+
+[materials.m397]
+type = "diffuse"
+albedo = [0.045, 0.689, 0.646]
+
+[materials.m398]
+type = "diffuse"
+albedo = [0.473, 0.259, 0.163]
+
+[materials.m399]
+type = "diffuse"
+albedo = [0.138, 0.119, 0.712]
+
+[materials.m400]
+type = "diffuse"
+albedo = [0.737, 0.018, 0.033]
+
+[materials.m401]
+type = "metal"
+albedo = [0.84, 0.668, 0.545]
+fuzz = 0.178
+
+[materials.m402]
+type = "diffuse"
+albedo = [0.086, 0.25, 0.408]
+
+[materials.m403]
+type = "diffuse"
+albedo = [0.445, 0.331, 0.016]
+
+[materials.m404]
+type = "metal"
+albedo = [0.705, 0.785, 0.953]
+fuzz = 0.229
+
+[materials.m405]
+type = "diffuse"
+albedo = [0.308, 0.112, 0.001]
+
+[materials.m406]
+type = "metal"
+albedo = [0.745, 0.882, 0.544]
+fuzz = 0.307
+
+[materials.m407]
+type = "diffuse"
+albedo = [0.014, 0.074, 0.005]
+
+[materials.m408]
+type = "metal"
+albedo = [0.813, 0.624, 0.847]
+fuzz = 0.172
+
+[materials.m409]
+type = "diffuse"
+albedo = [0.138, 0.087, 0.434]
+
+[materials.m410]
+type = "diffuse"
+albedo = [0.309, 0.068, 0.871]
+
+[materials.m411]
+type = "diffuse"
+albedo = [0.096, 0.1, 0.238]
+
+[materials.m412]
+type = "diffuse"
+albedo = [0.026, 0.658, 0.013]
+
+[materials.m413]
+type = "diffuse"
+albedo = [0.26, 0.106, 0.19]
+
+[materials.m414]
+type = "diffuse"
+albedo = [0.083, 0.087, 0.085]
+
+[materials.m415]
+type = "diffuse"
+albedo = [0.053, 0.106, 0.208]
+
+[materials.m416]
+type = "diffuse"
+albedo = [0.308, 0.002, 0.757]
+
+[materials.m417]
+type = "diffuse"
+albedo = [0.37, 0.026, 0.229]
+
+[materials.m418]
+type = "diffuse"
+albedo = [0.007, 0.233, 0.231]
+
+[materials.m419]
+type = "diffuse"
+albedo = [0.565, 0.061, 0.272]
+
+[materials.m420]
+type = "metal"
+albedo = [0.591, 0.7, 0.981]
+fuzz = 0.136
+
+[materials.m421]
+type = "diffuse"
+albedo = [0.517, 0.079, 0.055]
+
+[materials.m422]
+type = "diffuse"
+albedo = [0.544, 0.069, 0.01]
+
+[materials.m423]
+type = "diffuse"
+albedo = [0.12, 0.046, 0.012]
+
+[materials.m424]
+type = "diffuse"
+albedo = [0.443, 0.553, 0.227]
+
+[materials.m425]
+type = "diffuse"
+albedo = [0.164, 0.234, 0.323]
+
+[materials.m426]
+type = "diffuse"
+albedo = [0.101, 0.723, 0.065]
+
+[materials.m427]
+type = "diffuse"
+albedo = [0.011, 0.259, 0.108]
+
+[materials.m428]
+type = "metal"
+albedo = [0.724, 0.559, 0.749]
+fuzz = 0.327
+
+[materials.m429]
+type = "diffuse"
+albedo = [0.0, 0.374, 0.155]
+
+[materials.m430]
+type = "diffuse"
+albedo = [0.02, 0.101, 0.347]
+
+[materials.m431]
+type = "diffuse"
+albedo = [0.087, 0.076, 0.8]
+
+[materials.m432]
+type = "diffuse"
+albedo = [0.008, 0.101, 0.077]
+
+[materials.m433]
+type = "diffuse"
+albedo = [0.18, 0.56, 0.045]
+
+[materials.m435]
+type = "metal"
+albedo = [0.978, 0.567, 0.749]
+fuzz = 0.265
+
+[materials.m436]
+type = "diffuse"
+albedo = [0.245, 0.163, 0.423]
+
+[materials.m437]
+type = "diffuse"
+albedo = [0.445, 0.377, 0.698]
+
+[materials.m438]
+type = "diffuse"
+albedo = [0.06, 0.289, 0.224]
+
+[materials.m439]
+type = "diffuse"
+albedo = [0.592, 0.125, 0.1]
+
+[materials.m440]
+type = "diffuse"
+albedo = [0.483, 0.224, 0.041]
+
+[materials.m441]
+type = "diffuse"
+albedo = [0.312, 0.241, 0.685]
+
+[materials.m442]
+type = "diffuse"
+albedo = [0.134, 0.121, 0.072]
+
+[materials.m443]
+type = "metal"
+albedo = [0.877, 0.516, 0.907]
+fuzz = 0.051
+
+[materials.m444]
+type = "metal"
+albedo = [0.871, 0.781, 0.619]
+fuzz = 0.392
+
+[materials.m445]
+type = "metal"
+albedo = [0.963, 0.694, 0.978]
+fuzz = 0.488
+
+[materials.m446]
+type = "diffuse"
+albedo = [0.156, 0.679, 0.757]
+
+[materials.m447]
+type = "diffuse"
+albedo = [0.33, 0.748, 0.052]
+
+[materials.m448]
+type = "diffuse"
+albedo = [0.194, 0.239, 0.076]
+
+[materials.m449]
+type = "diffuse"
+albedo = [0.024, 0.016, 0.574]
+
+[materials.m450]
+type = "diffuse"
+albedo = [0.281, 0.07, 0.013]
+
+[materials.m451]
+type = "diffuse"
+albedo = [0.02, 0.071, 0.079]
+
+[materials.m452]
+type = "metal"
+albedo = [0.912, 0.991, 0.504]
+fuzz = 0.334
+
+[materials.m453]
+type = "diffuse"
+albedo = [0.596, 0.219, 0.866]
+
+[materials.m454]
+type = "diffuse"
+albedo = [0.749, 0.301, 0.02]
+
+[materials.m455]
+type = "metal"
+albedo = [0.974, 0.584, 0.978]
+fuzz = 0.269
+
+[materials.m456]
+type = "diffuse"
+albedo = [0.669, 0.044, 0.378]
+
+[materials.m457]
+type = "emissive"
+color = [1.0, 0.45, 0.1]
+strength = 4
+
+[materials.m458]
+type = "diffuse"
+albedo = [0.029, 0.043, 0.321]
+
+[materials.m459]
+type = "diffuse"
+albedo = [0.273, 0.011, 0.343]
+
+[materials.m460]
+type = "diffuse"
+albedo = [0.051, 0.098, 0.237]
+
+[materials.m461]
+type = "diffuse"
+albedo = [0.261, 0.253, 0.053]
+
+[materials.m462]
+type = "metal"
+albedo = [0.572, 0.839, 0.957]
+fuzz = 0.398
+
+[materials.m463]
+type = "diffuse"
+albedo = [0.307, 0.001, 0.32]
+
+[materials.m466]
+type = "diffuse"
+albedo = [0.184, 0.035, 0.682]
+
+[materials.m467]
+type = "metal"
+albedo = [0.731, 0.775, 0.645]
+fuzz = 0.034
+
+[materials.m468]
+type = "diffuse"
+albedo = [0.042, 0.066, 0.558]
+
+[materials.m469]
+type = "diffuse"
+albedo = [0.179, 0.206, 0.135]
+
+[materials.m470]
+type = "diffuse"
+albedo = [0.323, 0.113, 0.643]
+
+[materials.m471]
+type = "diffuse"
+albedo = [0.097, 0.511, 0.12]
+
+[materials.m472]
+type = "diffuse"
+albedo = [0.006, 0.009, 0.018]
+
+[materials.m473]
+type = "diffuse"
+albedo = [0.3, 0.472, 0.284]
+
+[materials.m474]
+type = "diffuse"
+albedo = [0.135, 0.203, 0.333]
+
+[materials.m475]
+type = "metal"
+albedo = [0.583, 0.757, 0.723]
+fuzz = 0.09
+
+[materials.m477]
+type = "diffuse"
+albedo = [0.107, 0.023, 0.009]
+
+[materials.m479]
+type = "diffuse"
+albedo = [0.228, 0.433, 0.22]
+
+[materials.m480]
+type = "diffuse"
+albedo = [0.239, 0.432, 0.341]
+
+[materials.m481]
+type = "diffuse"
+albedo = [0.235, 0.303, 0.023]
+
+[materials.m482]
+type = "diffuse"
+albedo = [0.068, 0.085, 0.187]
+
+[materials.m483]
+type = "diffuse"
+albedo = [0.034, 0.019, 0.025]
+
+# ---------- objekty ----------
+
+[[objects]]
+type = "plane"
+point = [0, 0, 0]
+normal = [0, 1, 0]
+material = "ground"
+
+[[objects]]
+type = "sphere"
+center = [-10.977, 0.200, -10.752]
+radius = 0.2
+material = "m1"
+
+[[objects]]
+type = "sphere"
+center = [-10.803, 0.200, -9.545]
+radius = 0.2
+material = "m2"
+
+[[objects]]
+type = "sphere"
+center = [-10.994, 0.200, -8.275]
+radius = 0.2
+material = "m3"
+
+[[objects]]
+type = "sphere"
+center = [-10.917, 0.200, -7.913]
+radius = 0.2
+material = "m4"
+
+[[objects]]
+type = "sphere"
+center = [-10.503, 0.200, -6.254]
+radius = 0.2
+material = "m5"
+
+[[objects]]
+type = "sphere"
+center = [-10.928, 0.200, -5.790]
+radius = 0.2
+material = "m6"
+
+[[objects]]
+type = "sphere"
+center = [-10.157, 0.200, -4.417]
+radius = 0.2
+material = "m7"
+
+[[objects]]
+type = "sphere"
+center = [-10.499, 0.200, -3.384]
+radius = 0.2
+material = "m8"
+
+[[objects]]
+type = "sphere"
+center = [-10.151, 0.200, -2.211]
+radius = 0.2
+material = "m9"
+
+[[objects]]
+type = "sphere"
+center = [-10.495, 0.200, -1.764]
+radius = 0.2
+material = "m10"
+
+[[objects]]
+type = "sphere"
+center = [-10.958, 0.200, -0.901]
+radius = 0.2
+material = "m11"
+
+[[objects]]
+type = "sphere"
+center = [-10.126, 0.200, 0.775]
+radius = 0.2
+material = "m12"
+
+[[objects]]
+type = "sphere"
+center = [-10.609, 0.200, 1.408]
+radius = 0.2
+material = "m13"
+
+[[objects]]
+type = "sphere"
+center = [-10.731, 0.200, 2.575]
+radius = 0.2
+material = "m14"
+
+[[objects]]
+type = "sphere"
+center = [-10.523, 0.200, 3.001]
+radius = 0.2
+material = "m15"
+
+[[objects]]
+type = "sphere"
+center = [-10.723, 0.200, 4.052]
+radius = 0.2
+material = "m16"
+
+[[objects]]
+type = "sphere"
+center = [-10.315, 0.200, 5.689]
+radius = 0.2
+material = "m17"
+
+[[objects]]
+type = "sphere"
+center = [-10.515, 0.200, 6.657]
+radius = 0.2
+material = "m18"
+
+[[objects]]
+type = "sphere"
+center = [-10.798, 0.200, 7.304]
+radius = 0.2
+material = "m19"
+
+[[objects]]
+type = "sphere"
+center = [-10.226, 0.200, 8.064]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-10.398, 0.200, 9.193]
+radius = 0.2
+material = "m21"
+
+[[objects]]
+type = "sphere"
+center = [-10.913, 0.200, 10.388]
+radius = 0.2
+material = "m22"
+
+[[objects]]
+type = "sphere"
+center = [-9.695, 0.200, -10.224]
+radius = 0.2
+material = "m23"
+
+[[objects]]
+type = "sphere"
+center = [-9.601, 0.200, -9.225]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-9.954, 0.200, -8.101]
+radius = 0.2
+material = "m25"
+
+[[objects]]
+type = "sphere"
+center = [-9.639, 0.200, -7.947]
+radius = 0.2
+material = "m26"
+
+[[objects]]
+type = "sphere"
+center = [-9.104, 0.200, -6.500]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-9.861, 0.200, -5.733]
+radius = 0.2
+material = "m28"
+
+[[objects]]
+type = "sphere"
+center = [-9.233, 0.200, -4.858]
+radius = 0.2
+material = "m29"
+
+[[objects]]
+type = "sphere"
+center = [-9.199, 0.200, -3.778]
+radius = 0.2
+material = "m30"
+
+[[objects]]
+type = "sphere"
+center = [-9.355, 0.200, -2.785]
+radius = 0.2
+material = "m31"
+
+[[objects]]
+type = "sphere"
+center = [-9.101, 0.200, -1.104]
+radius = 0.2
+material = "m32"
+
+[[objects]]
+type = "sphere"
+center = [-9.858, 0.200, -0.250]
+radius = 0.2
+material = "m33"
+
+[[objects]]
+type = "sphere"
+center = [-9.403, 0.200, 0.845]
+radius = 0.2
+material = "m34"
+
+[[objects]]
+type = "sphere"
+center = [-9.817, 0.200, 1.571]
+radius = 0.2
+material = "m35"
+
+[[objects]]
+type = "sphere"
+center = [-9.997, 0.200, 2.694]
+radius = 0.2
+material = "m36"
+
+[[objects]]
+type = "sphere"
+center = [-9.205, 0.200, 3.814]
+radius = 0.2
+material = "m37"
+
+[[objects]]
+type = "sphere"
+center = [-9.283, 0.200, 4.775]
+radius = 0.2
+material = "m38"
+
+[[objects]]
+type = "sphere"
+center = [-9.204, 0.200, 5.366]
+radius = 0.2
+material = "m39"
+
+[[objects]]
+type = "sphere"
+center = [-9.270, 0.200, 6.793]
+radius = 0.2
+material = "m40"
+
+[[objects]]
+type = "sphere"
+center = [-9.168, 0.200, 7.704]
+radius = 0.2
+material = "m41"
+
+[[objects]]
+type = "sphere"
+center = [-9.965, 0.200, 8.424]
+radius = 0.2
+material = "m42"
+
+[[objects]]
+type = "sphere"
+center = [-9.641, 0.200, 9.251]
+radius = 0.2
+material = "m43"
+
+[[objects]]
+type = "sphere"
+center = [-9.975, 0.200, 10.789]
+radius = 0.2
+material = "m44"
+
+[[objects]]
+type = "sphere"
+center = [-8.607, 0.200, -10.114]
+radius = 0.2
+material = "m45"
+
+[[objects]]
+type = "sphere"
+center = [-8.532, 0.200, -9.274]
+radius = 0.2
+material = "m46"
+
+[[objects]]
+type = "sphere"
+center = [-8.439, 0.200, -8.403]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-8.190, 0.200, -7.544]
+radius = 0.2
+material = "m48"
+
+[[objects]]
+type = "sphere"
+center = [-8.327, 0.200, -6.843]
+radius = 0.2
+material = "m49"
+
+[[objects]]
+type = "sphere"
+center = [-8.710, 0.200, -5.602]
+radius = 0.2
+material = "m50"
+
+[[objects]]
+type = "sphere"
+center = [-8.403, 0.200, -4.443]
+radius = 0.2
+material = "m51"
+
+[[objects]]
+type = "sphere"
+center = [-8.114, 0.200, -3.450]
+radius = 0.2
+material = "m52"
+
+[[objects]]
+type = "sphere"
+center = [-8.867, 0.200, -2.381]
+radius = 0.2
+material = "m53"
+
+[[objects]]
+type = "sphere"
+center = [-8.582, 0.200, -1.498]
+radius = 0.2
+material = "m54"
+
+[[objects]]
+type = "sphere"
+center = [-8.320, 0.200, -0.602]
+radius = 0.2
+material = "m55"
+
+[[objects]]
+type = "sphere"
+center = [-8.595, 0.200, 0.677]
+radius = 0.2
+material = "m56"
+
+[[objects]]
+type = "sphere"
+center = [-8.604, 0.200, 1.642]
+radius = 0.2
+material = "m57"
+
+[[objects]]
+type = "sphere"
+center = [-8.807, 0.200, 2.373]
+radius = 0.2
+material = "m58"
+
+[[objects]]
+type = "sphere"
+center = [-8.982, 0.200, 3.793]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-8.571, 0.200, 4.848]
+radius = 0.2
+material = "m60"
+
+[[objects]]
+type = "sphere"
+center = [-8.192, 0.200, 5.439]
+radius = 0.2
+material = "m61"
+
+[[objects]]
+type = "sphere"
+center = [-8.348, 0.200, 6.756]
+radius = 0.2
+material = "m62"
+
+[[objects]]
+type = "sphere"
+center = [-8.403, 0.200, 7.076]
+radius = 0.2
+material = "m63"
+
+[[objects]]
+type = "sphere"
+center = [-8.208, 0.200, 8.250]
+radius = 0.2
+material = "m64"
+
+[[objects]]
+type = "sphere"
+center = [-8.798, 0.200, 9.062]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-8.964, 0.200, 10.028]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-7.245, 0.200, -10.441]
+radius = 0.2
+material = "m67"
+
+[[objects]]
+type = "sphere"
+center = [-7.455, 0.200, -9.133]
+radius = 0.2
+material = "m68"
+
+[[objects]]
+type = "sphere"
+center = [-7.183, 0.200, -8.662]
+radius = 0.2
+material = "m69"
+
+[[objects]]
+type = "sphere"
+center = [-7.384, 0.200, -7.275]
+radius = 0.2
+material = "m70"
+
+[[objects]]
+type = "sphere"
+center = [-7.989, 0.200, -6.622]
+radius = 0.2
+material = "m71"
+
+[[objects]]
+type = "sphere"
+center = [-7.530, 0.200, -5.415]
+radius = 0.2
+material = "m72"
+
+[[objects]]
+type = "sphere"
+center = [-7.779, 0.200, -4.159]
+radius = 0.2
+material = "m73"
+
+[[objects]]
+type = "sphere"
+center = [-7.707, 0.200, -3.561]
+radius = 0.2
+material = "m74"
+
+[[objects]]
+type = "sphere"
+center = [-7.828, 0.200, -2.783]
+radius = 0.2
+material = "m75"
+
+[[objects]]
+type = "sphere"
+center = [-7.735, 0.200, -1.636]
+radius = 0.2
+material = "m76"
+
+[[objects]]
+type = "sphere"
+center = [-7.683, 0.200, -0.592]
+radius = 0.2
+material = "m77"
+
+[[objects]]
+type = "sphere"
+center = [-7.828, 0.200, 0.665]
+radius = 0.2
+material = "m78"
+
+[[objects]]
+type = "sphere"
+center = [-7.675, 0.200, 1.272]
+radius = 0.2
+material = "m79"
+
+[[objects]]
+type = "sphere"
+center = [-7.322, 0.200, 2.092]
+radius = 0.2
+material = "m80"
+
+[[objects]]
+type = "sphere"
+center = [-7.897, 0.200, 3.059]
+radius = 0.2
+material = "m81"
+
+[[objects]]
+type = "sphere"
+center = [-7.146, 0.200, 4.077]
+radius = 0.2
+material = "m82"
+
+[[objects]]
+type = "sphere"
+center = [-7.302, 0.200, 5.342]
+radius = 0.2
+material = "m83"
+
+[[objects]]
+type = "sphere"
+center = [-7.911, 0.200, 6.686]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-7.762, 0.200, 7.073]
+radius = 0.2
+material = "m85"
+
+[[objects]]
+type = "sphere"
+center = [-7.741, 0.200, 8.254]
+radius = 0.2
+material = "m86"
+
+[[objects]]
+type = "sphere"
+center = [-7.822, 0.200, 9.103]
+radius = 0.2
+material = "m87"
+
+[[objects]]
+type = "sphere"
+center = [-7.287, 0.200, 10.536]
+radius = 0.2
+material = "m88"
+
+[[objects]]
+type = "sphere"
+center = [-6.514, 0.200, -10.606]
+radius = 0.2
+material = "m89"
+
+[[objects]]
+type = "sphere"
+center = [-6.226, 0.200, -9.472]
+radius = 0.2
+material = "m90"
+
+[[objects]]
+type = "sphere"
+center = [-6.602, 0.200, -8.750]
+radius = 0.2
+material = "m91"
+
+[[objects]]
+type = "sphere"
+center = [-6.906, 0.200, -7.855]
+radius = 0.2
+material = "m92"
+
+[[objects]]
+type = "sphere"
+center = [-6.773, 0.200, -6.896]
+radius = 0.2
+material = "m93"
+
+[[objects]]
+type = "sphere"
+center = [-6.533, 0.200, -5.440]
+radius = 0.2
+material = "m94"
+
+[[objects]]
+type = "sphere"
+center = [-6.564, 0.200, -4.974]
+radius = 0.2
+material = "m95"
+
+[[objects]]
+type = "sphere"
+center = [-6.633, 0.200, -3.798]
+radius = 0.2
+material = "m96"
+
+[[objects]]
+type = "sphere"
+center = [-6.365, 0.200, -2.626]
+radius = 0.2
+material = "m97"
+
+[[objects]]
+type = "sphere"
+center = [-6.877, 0.200, -1.937]
+radius = 0.2
+material = "m98"
+
+[[objects]]
+type = "sphere"
+center = [-6.246, 0.200, -0.478]
+radius = 0.2
+material = "m99"
+
+[[objects]]
+type = "sphere"
+center = [-6.160, 0.200, 0.783]
+radius = 0.2
+material = "m100"
+
+[[objects]]
+type = "sphere"
+center = [-6.178, 0.200, 1.343]
+radius = 0.2
+material = "m101"
+
+[[objects]]
+type = "sphere"
+center = [-6.701, 0.200, 2.090]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-6.910, 0.200, 3.819]
+radius = 0.2
+material = "m103"
+
+[[objects]]
+type = "sphere"
+center = [-6.297, 0.200, 4.239]
+radius = 0.2
+material = "m104"
+
+[[objects]]
+type = "sphere"
+center = [-6.436, 0.200, 5.799]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-6.513, 0.200, 6.556]
+radius = 0.2
+material = "m106"
+
+[[objects]]
+type = "sphere"
+center = [-6.366, 0.200, 7.090]
+radius = 0.2
+material = "m107"
+
+[[objects]]
+type = "sphere"
+center = [-6.677, 0.200, 8.388]
+radius = 0.2
+material = "m108"
+
+[[objects]]
+type = "sphere"
+center = [-6.385, 0.200, 9.448]
+radius = 0.2
+material = "m109"
+
+[[objects]]
+type = "sphere"
+center = [-6.741, 0.200, 10.492]
+radius = 0.2
+material = "m110"
+
+[[objects]]
+type = "sphere"
+center = [-5.728, 0.200, -10.101]
+radius = 0.2
+material = "m111"
+
+[[objects]]
+type = "sphere"
+center = [-5.253, 0.200, -9.644]
+radius = 0.2
+material = "m112"
+
+[[objects]]
+type = "sphere"
+center = [-5.187, 0.200, -8.302]
+radius = 0.2
+material = "m113"
+
+[[objects]]
+type = "sphere"
+center = [-5.320, 0.200, -7.309]
+radius = 0.2
+material = "m114"
+
+[[objects]]
+type = "sphere"
+center = [-5.672, 0.200, -6.882]
+radius = 0.2
+material = "m115"
+
+[[objects]]
+type = "sphere"
+center = [-5.548, 0.200, -5.755]
+radius = 0.2
+material = "m116"
+
+[[objects]]
+type = "sphere"
+center = [-5.579, 0.200, -4.932]
+radius = 0.2
+material = "m117"
+
+[[objects]]
+type = "sphere"
+center = [-5.239, 0.200, -3.498]
+radius = 0.2
+material = "m118"
+
+[[objects]]
+type = "sphere"
+center = [-5.657, 0.200, -2.425]
+radius = 0.2
+material = "m119"
+
+[[objects]]
+type = "sphere"
+center = [-5.417, 0.200, -1.428]
+radius = 0.2
+material = "m120"
+
+[[objects]]
+type = "sphere"
+center = [-5.895, 0.200, -0.789]
+radius = 0.2
+material = "m121"
+
+[[objects]]
+type = "sphere"
+center = [-5.592, 0.200, 0.603]
+radius = 0.2
+material = "m122"
+
+[[objects]]
+type = "sphere"
+center = [-5.560, 0.200, 1.367]
+radius = 0.2
+material = "m123"
+
+[[objects]]
+type = "sphere"
+center = [-5.383, 0.200, 2.490]
+radius = 0.2
+material = "m124"
+
+[[objects]]
+type = "sphere"
+center = [-5.404, 0.200, 3.578]
+radius = 0.2
+material = "m125"
+
+[[objects]]
+type = "sphere"
+center = [-5.311, 0.200, 4.186]
+radius = 0.2
+material = "m126"
+
+[[objects]]
+type = "sphere"
+center = [-5.870, 0.200, 5.117]
+radius = 0.2
+material = "m127"
+
+[[objects]]
+type = "sphere"
+center = [-5.289, 0.200, 6.214]
+radius = 0.2
+material = "m128"
+
+[[objects]]
+type = "sphere"
+center = [-5.300, 0.200, 7.462]
+radius = 0.2
+material = "m129"
+
+[[objects]]
+type = "sphere"
+center = [-5.588, 0.200, 8.868]
+radius = 0.2
+material = "m130"
+
+[[objects]]
+type = "sphere"
+center = [-5.927, 0.200, 9.547]
+radius = 0.2
+material = "m131"
+
+[[objects]]
+type = "sphere"
+center = [-5.592, 0.200, 10.545]
+radius = 0.2
+material = "m132"
+
+[[objects]]
+type = "sphere"
+center = [-4.594, 0.200, -10.794]
+radius = 0.2
+material = "m133"
+
+[[objects]]
+type = "sphere"
+center = [-4.863, 0.200, -9.169]
+radius = 0.2
+material = "m134"
+
+[[objects]]
+type = "sphere"
+center = [-4.472, 0.200, -8.495]
+radius = 0.2
+material = "m135"
+
+[[objects]]
+type = "sphere"
+center = [-4.128, 0.200, -7.460]
+radius = 0.2
+material = "m136"
+
+[[objects]]
+type = "sphere"
+center = [-4.669, 0.200, -6.314]
+radius = 0.2
+material = "m137"
+
+[[objects]]
+type = "sphere"
+center = [-4.448, 0.200, -5.422]
+radius = 0.2
+material = "m138"
+
+[[objects]]
+type = "sphere"
+center = [-4.368, 0.200, -4.722]
+radius = 0.2
+material = "m139"
+
+[[objects]]
+type = "sphere"
+center = [-4.972, 0.200, -3.328]
+radius = 0.2
+material = "m140"
+
+[[objects]]
+type = "sphere"
+center = [-4.924, 0.200, -2.953]
+radius = 0.2
+material = "m141"
+
+[[objects]]
+type = "sphere"
+center = [-4.754, 0.200, -1.321]
+radius = 0.2
+material = "m142"
+
+[[objects]]
+type = "sphere"
+center = [-4.644, 0.200, -0.461]
+radius = 0.2
+material = "m143"
+
+[[objects]]
+type = "sphere"
+center = [-4.328, 0.200, 0.158]
+radius = 0.2
+material = "m144"
+
+[[objects]]
+type = "sphere"
+center = [-4.962, 0.200, 1.017]
+radius = 0.2
+material = "m145"
+
+[[objects]]
+type = "sphere"
+center = [-4.624, 0.200, 2.104]
+radius = 0.2
+material = "m146"
+
+[[objects]]
+type = "sphere"
+center = [-4.240, 0.200, 3.219]
+radius = 0.2
+material = "m147"
+
+[[objects]]
+type = "sphere"
+center = [-4.541, 0.200, 4.103]
+radius = 0.2
+material = "m148"
+
+[[objects]]
+type = "sphere"
+center = [-4.868, 0.200, 5.178]
+radius = 0.2
+material = "m149"
+
+[[objects]]
+type = "sphere"
+center = [-4.316, 0.200, 6.404]
+radius = 0.2
+material = "m150"
+
+[[objects]]
+type = "sphere"
+center = [-4.436, 0.200, 7.136]
+radius = 0.2
+material = "m151"
+
+[[objects]]
+type = "sphere"
+center = [-4.543, 0.200, 8.279]
+radius = 0.2
+material = "m152"
+
+[[objects]]
+type = "sphere"
+center = [-4.544, 0.200, 9.416]
+radius = 0.2
+material = "m153"
+
+[[objects]]
+type = "sphere"
+center = [-4.572, 0.200, 10.136]
+radius = 0.2
+material = "m154"
+
+[[objects]]
+type = "sphere"
+center = [-3.777, 0.200, -10.606]
+radius = 0.2
+material = "m155"
+
+[[objects]]
+type = "sphere"
+center = [-3.462, 0.200, -9.290]
+radius = 0.2
+material = "m156"
+
+[[objects]]
+type = "sphere"
+center = [-3.184, 0.200, -8.214]
+radius = 0.2
+material = "m157"
+
+[[objects]]
+type = "sphere"
+center = [-3.464, 0.200, -7.156]
+radius = 0.2
+material = "m158"
+
+[[objects]]
+type = "sphere"
+center = [-3.383, 0.200, -6.526]
+radius = 0.2
+material = "m159"
+
+[[objects]]
+type = "sphere"
+center = [-3.562, 0.200, -5.796]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-3.931, 0.200, -4.240]
+radius = 0.2
+material = "m161"
+
+[[objects]]
+type = "sphere"
+center = [-3.882, 0.200, -3.661]
+radius = 0.2
+material = "m162"
+
+[[objects]]
+type = "sphere"
+center = [-3.606, 0.200, -2.630]
+radius = 0.2
+material = "m163"
+
+[[objects]]
+type = "sphere"
+center = [-3.721, 0.200, -1.272]
+radius = 0.2
+material = "m164"
+
+[[objects]]
+type = "sphere"
+center = [-3.656, 0.200, -0.525]
+radius = 0.2
+material = "m165"
+
+[[objects]]
+type = "sphere"
+center = [-3.501, 0.200, 0.092]
+radius = 0.2
+material = "m166"
+
+[[objects]]
+type = "sphere"
+center = [-3.185, 0.200, 1.133]
+radius = 0.2
+material = "m167"
+
+[[objects]]
+type = "sphere"
+center = [-3.548, 0.200, 2.212]
+radius = 0.2
+material = "m168"
+
+[[objects]]
+type = "sphere"
+center = [-3.876, 0.200, 3.258]
+radius = 0.2
+material = "m169"
+
+[[objects]]
+type = "sphere"
+center = [-3.995, 0.200, 4.071]
+radius = 0.2
+material = "m170"
+
+[[objects]]
+type = "sphere"
+center = [-3.729, 0.200, 5.043]
+radius = 0.2
+material = "m171"
+
+[[objects]]
+type = "sphere"
+center = [-3.536, 0.200, 6.218]
+radius = 0.2
+material = "m172"
+
+[[objects]]
+type = "sphere"
+center = [-3.123, 0.200, 7.061]
+radius = 0.2
+material = "m173"
+
+[[objects]]
+type = "sphere"
+center = [-3.117, 0.200, 8.228]
+radius = 0.2
+material = "m174"
+
+[[objects]]
+type = "sphere"
+center = [-3.701, 0.200, 9.040]
+radius = 0.2
+material = "m175"
+
+[[objects]]
+type = "sphere"
+center = [-3.270, 0.200, 10.057]
+radius = 0.2
+material = "m176"
+
+[[objects]]
+type = "sphere"
+center = [-2.536, 0.200, -10.110]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-2.772, 0.200, -9.322]
+radius = 0.2
+material = "m178"
+
+[[objects]]
+type = "sphere"
+center = [-2.199, 0.200, -8.331]
+radius = 0.2
+material = "m179"
+
+[[objects]]
+type = "sphere"
+center = [-2.279, 0.200, -7.346]
+radius = 0.2
+material = "m180"
+
+[[objects]]
+type = "sphere"
+center = [-2.724, 0.200, -6.458]
+radius = 0.2
+material = "m181"
+
+[[objects]]
+type = "sphere"
+center = [-2.753, 0.200, -5.118]
+radius = 0.2
+material = "m182"
+
+[[objects]]
+type = "sphere"
+center = [-2.426, 0.200, -4.673]
+radius = 0.2
+material = "m183"
+
+[[objects]]
+type = "sphere"
+center = [-2.939, 0.200, -3.299]
+radius = 0.2
+material = "m184"
+
+[[objects]]
+type = "sphere"
+center = [-2.313, 0.200, -2.483]
+radius = 0.2
+material = "m185"
+
+[[objects]]
+type = "sphere"
+center = [-2.652, 0.200, -1.494]
+radius = 0.2
+material = "m186"
+
+[[objects]]
+type = "sphere"
+center = [-2.890, 0.200, -0.232]
+radius = 0.2
+material = "m187"
+
+[[objects]]
+type = "sphere"
+center = [-2.687, 0.200, 0.058]
+radius = 0.2
+material = "m188"
+
+[[objects]]
+type = "sphere"
+center = [-2.542, 0.200, 1.109]
+radius = 0.2
+material = "m189"
+
+[[objects]]
+type = "sphere"
+center = [-2.668, 0.200, 2.723]
+radius = 0.2
+material = "m190"
+
+[[objects]]
+type = "sphere"
+center = [-2.308, 0.200, 3.741]
+radius = 0.2
+material = "m191"
+
+[[objects]]
+type = "sphere"
+center = [-2.298, 0.200, 4.576]
+radius = 0.2
+material = "m192"
+
+[[objects]]
+type = "sphere"
+center = [-2.888, 0.200, 5.138]
+radius = 0.2
+material = "m193"
+
+[[objects]]
+type = "sphere"
+center = [-2.774, 0.200, 6.572]
+radius = 0.2
+material = "m194"
+
+[[objects]]
+type = "sphere"
+center = [-2.848, 0.200, 7.847]
+radius = 0.2
+material = "m195"
+
+[[objects]]
+type = "sphere"
+center = [-2.974, 0.200, 8.041]
+radius = 0.2
+material = "m196"
+
+[[objects]]
+type = "sphere"
+center = [-2.425, 0.200, 9.448]
+radius = 0.2
+material = "m197"
+
+[[objects]]
+type = "sphere"
+center = [-2.934, 0.200, 10.054]
+radius = 0.2
+material = "m198"
+
+[[objects]]
+type = "sphere"
+center = [-1.225, 0.200, -10.122]
+radius = 0.2
+material = "m199"
+
+[[objects]]
+type = "sphere"
+center = [-1.913, 0.200, -9.739]
+radius = 0.2
+material = "m200"
+
+[[objects]]
+type = "sphere"
+center = [-1.719, 0.200, -8.313]
+radius = 0.2
+material = "m201"
+
+[[objects]]
+type = "sphere"
+center = [-1.130, 0.200, -7.806]
+radius = 0.2
+material = "m202"
+
+[[objects]]
+type = "sphere"
+center = [-1.238, 0.200, -6.612]
+radius = 0.2
+material = "m203"
+
+[[objects]]
+type = "sphere"
+center = [-1.502, 0.200, -5.934]
+radius = 0.2
+material = "m204"
+
+[[objects]]
+type = "sphere"
+center = [-1.645, 0.200, -4.285]
+radius = 0.2
+material = "m205"
+
+[[objects]]
+type = "sphere"
+center = [-1.671, 0.200, -3.870]
+radius = 0.2
+material = "m206"
+
+[[objects]]
+type = "sphere"
+center = [-1.866, 0.200, -2.196]
+radius = 0.2
+material = "m207"
+
+[[objects]]
+type = "sphere"
+center = [-1.543, 0.200, -1.541]
+radius = 0.2
+material = "m208"
+
+[[objects]]
+type = "sphere"
+center = [-1.723, 0.200, -0.191]
+radius = 0.2
+material = "m209"
+
+[[objects]]
+type = "sphere"
+center = [-1.795, 0.200, 0.046]
+radius = 0.2
+material = "m210"
+
+[[objects]]
+type = "sphere"
+center = [-1.485, 0.200, 1.630]
+radius = 0.2
+material = "m211"
+
+[[objects]]
+type = "sphere"
+center = [-1.576, 0.200, 2.764]
+radius = 0.2
+material = "m212"
+
+[[objects]]
+type = "sphere"
+center = [-1.139, 0.200, 3.414]
+radius = 0.2
+material = "m213"
+
+[[objects]]
+type = "sphere"
+center = [-1.564, 0.200, 4.862]
+radius = 0.2
+material = "m214"
+
+[[objects]]
+type = "sphere"
+center = [-1.560, 0.200, 5.432]
+radius = 0.2
+material = "m215"
+
+[[objects]]
+type = "sphere"
+center = [-1.645, 0.200, 6.311]
+radius = 0.2
+material = "m216"
+
+[[objects]]
+type = "sphere"
+center = [-1.168, 0.200, 7.590]
+radius = 0.2
+material = "m217"
+
+[[objects]]
+type = "sphere"
+center = [-1.333, 0.200, 8.215]
+radius = 0.2
+material = "m218"
+
+[[objects]]
+type = "sphere"
+center = [-1.387, 0.200, 9.124]
+radius = 0.2
+material = "m219"
+
+[[objects]]
+type = "sphere"
+center = [-1.320, 0.200, 10.259]
+radius = 0.2
+material = "m220"
+
+[[objects]]
+type = "sphere"
+center = [-0.966, 0.200, -10.171]
+radius = 0.2
+material = "m221"
+
+[[objects]]
+type = "sphere"
+center = [-0.291, 0.200, -9.832]
+radius = 0.2
+material = "m222"
+
+[[objects]]
+type = "sphere"
+center = [-0.457, 0.200, -8.164]
+radius = 0.2
+material = "m223"
+
+[[objects]]
+type = "sphere"
+center = [-0.754, 0.200, -7.272]
+radius = 0.2
+material = "m224"
+
+[[objects]]
+type = "sphere"
+center = [-0.393, 0.200, -6.826]
+radius = 0.2
+material = "m225"
+
+[[objects]]
+type = "sphere"
+center = [-0.116, 0.200, -5.570]
+radius = 0.2
+material = "m226"
+
+[[objects]]
+type = "sphere"
+center = [-0.484, 0.200, -4.765]
+radius = 0.2
+material = "m227"
+
+[[objects]]
+type = "sphere"
+center = [-0.201, 0.200, -3.307]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-0.425, 0.200, -2.153]
+radius = 0.2
+material = "m229"
+
+[[objects]]
+type = "sphere"
+center = [-0.368, 0.200, -1.178]
+radius = 0.2
+material = "m230"
+
+[[objects]]
+type = "sphere"
+center = [-0.527, 0.200, -0.525]
+radius = 0.2
+material = "m231"
+
+[[objects]]
+type = "sphere"
+center = [-0.818, 0.200, 0.483]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-0.231, 0.200, 1.398]
+radius = 0.2
+material = "m233"
+
+[[objects]]
+type = "sphere"
+center = [-0.626, 0.200, 2.508]
+radius = 0.2
+material = "m234"
+
+[[objects]]
+type = "sphere"
+center = [-0.934, 0.200, 3.381]
+radius = 0.2
+material = "m235"
+
+[[objects]]
+type = "sphere"
+center = [-0.838, 0.200, 4.122]
+radius = 0.2
+material = "m236"
+
+[[objects]]
+type = "sphere"
+center = [-0.660, 0.200, 5.072]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-0.213, 0.200, 6.120]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-0.893, 0.200, 7.894]
+radius = 0.2
+material = "m239"
+
+[[objects]]
+type = "sphere"
+center = [-0.119, 0.200, 8.417]
+radius = 0.2
+material = "m240"
+
+[[objects]]
+type = "sphere"
+center = [-0.860, 0.200, 9.170]
+radius = 0.2
+material = "m241"
+
+[[objects]]
+type = "sphere"
+center = [-0.783, 0.200, 10.061]
+radius = 0.2
+material = "m242"
+
+[[objects]]
+type = "sphere"
+center = [0.040, 0.200, -10.605]
+radius = 0.2
+material = "m243"
+
+[[objects]]
+type = "sphere"
+center = [0.518, 0.200, -9.480]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [0.737, 0.200, -8.787]
+radius = 0.2
+material = "m245"
+
+[[objects]]
+type = "sphere"
+center = [0.501, 0.200, -7.467]
+radius = 0.2
+material = "m246"
+
+[[objects]]
+type = "sphere"
+center = [0.343, 0.200, -6.528]
+radius = 0.2
+material = "m247"
+
+[[objects]]
+type = "sphere"
+center = [0.772, 0.200, -5.870]
+radius = 0.2
+material = "m248"
+
+[[objects]]
+type = "sphere"
+center = [0.297, 0.200, -4.929]
+radius = 0.2
+material = "m249"
+
+[[objects]]
+type = "sphere"
+center = [0.036, 0.200, -3.934]
+radius = 0.2
+material = "m250"
+
+[[objects]]
+type = "sphere"
+center = [0.818, 0.200, -2.809]
+radius = 0.2
+material = "m251"
+
+[[objects]]
+type = "sphere"
+center = [0.357, 0.200, -1.785]
+radius = 0.2
+material = "m252"
+
+[[objects]]
+type = "sphere"
+center = [0.419, 0.200, -0.277]
+radius = 0.2
+material = "m253"
+
+[[objects]]
+type = "sphere"
+center = [0.041, 0.200, 0.778]
+radius = 0.2
+material = "m254"
+
+[[objects]]
+type = "sphere"
+center = [0.207, 0.200, 1.513]
+radius = 0.2
+material = "m255"
+
+[[objects]]
+type = "sphere"
+center = [0.666, 0.200, 2.415]
+radius = 0.2
+material = "m256"
+
+[[objects]]
+type = "sphere"
+center = [0.862, 0.200, 3.472]
+radius = 0.2
+material = "m257"
+
+[[objects]]
+type = "sphere"
+center = [0.601, 0.200, 4.688]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [0.758, 0.200, 5.208]
+radius = 0.2
+material = "m259"
+
+[[objects]]
+type = "sphere"
+center = [0.435, 0.200, 6.439]
+radius = 0.2
+material = "m260"
+
+[[objects]]
+type = "sphere"
+center = [0.732, 0.200, 7.607]
+radius = 0.2
+material = "m261"
+
+[[objects]]
+type = "sphere"
+center = [0.734, 0.200, 8.241]
+radius = 0.2
+material = "m262"
+
+[[objects]]
+type = "sphere"
+center = [0.763, 0.200, 9.588]
+radius = 0.2
+material = "m263"
+
+[[objects]]
+type = "sphere"
+center = [0.154, 0.200, 10.450]
+radius = 0.2
+material = "m264"
+
+[[objects]]
+type = "sphere"
+center = [1.190, 0.200, -10.219]
+radius = 0.2
+material = "m265"
+
+[[objects]]
+type = "sphere"
+center = [1.030, 0.200, -9.164]
+radius = 0.2
+material = "m266"
+
+[[objects]]
+type = "sphere"
+center = [1.146, 0.200, -8.784]
+radius = 0.2
+material = "m267"
+
+[[objects]]
+type = "sphere"
+center = [1.652, 0.200, -7.549]
+radius = 0.2
+material = "m268"
+
+[[objects]]
+type = "sphere"
+center = [1.393, 0.200, -6.245]
+radius = 0.2
+material = "m269"
+
+[[objects]]
+type = "sphere"
+center = [1.893, 0.200, -5.558]
+radius = 0.2
+material = "m270"
+
+[[objects]]
+type = "sphere"
+center = [1.718, 0.200, -4.358]
+radius = 0.2
+material = "m271"
+
+[[objects]]
+type = "sphere"
+center = [1.005, 0.200, -3.723]
+radius = 0.2
+material = "m272"
+
+[[objects]]
+type = "sphere"
+center = [1.024, 0.200, -2.681]
+radius = 0.2
+material = "m273"
+
+[[objects]]
+type = "sphere"
+center = [1.811, 0.200, -1.185]
+radius = 0.2
+material = "m274"
+
+[[objects]]
+type = "sphere"
+center = [1.057, 0.200, -0.609]
+radius = 0.2
+material = "m275"
+
+[[objects]]
+type = "sphere"
+center = [1.176, 0.200, 0.096]
+radius = 0.2
+material = "m276"
+
+[[objects]]
+type = "sphere"
+center = [1.734, 0.200, 1.774]
+radius = 0.2
+material = "m277"
+
+[[objects]]
+type = "sphere"
+center = [1.872, 0.200, 2.262]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [1.442, 0.200, 3.518]
+radius = 0.2
+material = "m279"
+
+[[objects]]
+type = "sphere"
+center = [1.491, 0.200, 4.614]
+radius = 0.2
+material = "m280"
+
+[[objects]]
+type = "sphere"
+center = [1.737, 0.200, 5.716]
+radius = 0.2
+material = "m281"
+
+[[objects]]
+type = "sphere"
+center = [1.067, 0.200, 6.892]
+radius = 0.2
+material = "m282"
+
+[[objects]]
+type = "sphere"
+center = [1.489, 0.200, 7.712]
+radius = 0.2
+material = "m283"
+
+[[objects]]
+type = "sphere"
+center = [1.320, 0.200, 8.582]
+radius = 0.2
+material = "m284"
+
+[[objects]]
+type = "sphere"
+center = [1.009, 0.200, 9.233]
+radius = 0.2
+material = "m285"
+
+[[objects]]
+type = "sphere"
+center = [1.530, 0.200, 10.450]
+radius = 0.2
+material = "m286"
+
+[[objects]]
+type = "sphere"
+center = [2.104, 0.200, -10.153]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [2.281, 0.200, -9.590]
+radius = 0.2
+material = "m288"
+
+[[objects]]
+type = "sphere"
+center = [2.729, 0.200, -8.896]
+radius = 0.2
+material = "m289"
+
+[[objects]]
+type = "sphere"
+center = [2.144, 0.200, -7.496]
+radius = 0.2
+material = "m290"
+
+[[objects]]
+type = "sphere"
+center = [2.553, 0.200, -6.822]
+radius = 0.2
+material = "m291"
+
+[[objects]]
+type = "sphere"
+center = [2.092, 0.200, -5.215]
+radius = 0.2
+material = "m292"
+
+[[objects]]
+type = "sphere"
+center = [2.537, 0.200, -4.450]
+radius = 0.2
+material = "m293"
+
+[[objects]]
+type = "sphere"
+center = [2.553, 0.200, -3.924]
+radius = 0.2
+material = "m294"
+
+[[objects]]
+type = "sphere"
+center = [2.124, 0.200, -2.655]
+radius = 0.2
+material = "m295"
+
+[[objects]]
+type = "sphere"
+center = [2.126, 0.200, -1.717]
+radius = 0.2
+material = "m296"
+
+[[objects]]
+type = "sphere"
+center = [2.455, 0.200, -0.555]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [2.374, 0.200, 0.756]
+radius = 0.2
+material = "m298"
+
+[[objects]]
+type = "sphere"
+center = [2.151, 0.200, 1.412]
+radius = 0.2
+material = "m299"
+
+[[objects]]
+type = "sphere"
+center = [2.330, 0.200, 2.740]
+radius = 0.2
+material = "m300"
+
+[[objects]]
+type = "sphere"
+center = [2.747, 0.200, 3.676]
+radius = 0.2
+material = "m301"
+
+[[objects]]
+type = "sphere"
+center = [2.698, 0.200, 4.213]
+radius = 0.2
+material = "m302"
+
+[[objects]]
+type = "sphere"
+center = [2.316, 0.200, 5.640]
+radius = 0.2
+material = "m303"
+
+[[objects]]
+type = "sphere"
+center = [2.253, 0.200, 6.485]
+radius = 0.2
+material = "m304"
+
+[[objects]]
+type = "sphere"
+center = [2.086, 0.200, 7.866]
+radius = 0.2
+material = "m305"
+
+[[objects]]
+type = "sphere"
+center = [2.640, 0.200, 8.746]
+radius = 0.2
+material = "m306"
+
+[[objects]]
+type = "sphere"
+center = [2.570, 0.200, 9.792]
+radius = 0.2
+material = "m307"
+
+[[objects]]
+type = "sphere"
+center = [2.002, 0.200, 10.697]
+radius = 0.2
+material = "m308"
+
+[[objects]]
+type = "sphere"
+center = [3.196, 0.200, -10.613]
+radius = 0.2
+material = "m309"
+
+[[objects]]
+type = "sphere"
+center = [3.309, 0.200, -9.386]
+radius = 0.2
+material = "m310"
+
+[[objects]]
+type = "sphere"
+center = [3.001, 0.200, -8.138]
+radius = 0.2
+material = "m311"
+
+[[objects]]
+type = "sphere"
+center = [3.589, 0.200, -7.775]
+radius = 0.2
+material = "m312"
+
+[[objects]]
+type = "sphere"
+center = [3.590, 0.200, -6.367]
+radius = 0.2
+material = "m313"
+
+[[objects]]
+type = "sphere"
+center = [3.735, 0.200, -5.111]
+radius = 0.2
+material = "m314"
+
+[[objects]]
+type = "sphere"
+center = [3.793, 0.200, -4.877]
+radius = 0.2
+material = "m315"
+
+[[objects]]
+type = "sphere"
+center = [3.585, 0.200, -3.604]
+radius = 0.2
+material = "m316"
+
+[[objects]]
+type = "sphere"
+center = [3.090, 0.200, -2.323]
+radius = 0.2
+material = "m317"
+
+[[objects]]
+type = "sphere"
+center = [3.498, 0.200, -1.460]
+radius = 0.2
+material = "m318"
+
+[[objects]]
+type = "sphere"
+center = [3.049, 0.200, 0.808]
+radius = 0.2
+material = "m319"
+
+[[objects]]
+type = "sphere"
+center = [3.888, 0.200, 1.841]
+radius = 0.2
+material = "m320"
+
+[[objects]]
+type = "sphere"
+center = [3.755, 0.200, 2.379]
+radius = 0.2
+material = "m321"
+
+[[objects]]
+type = "sphere"
+center = [3.194, 0.200, 3.830]
+radius = 0.2
+material = "m322"
+
+[[objects]]
+type = "sphere"
+center = [3.576, 0.200, 4.484]
+radius = 0.2
+material = "m323"
+
+[[objects]]
+type = "sphere"
+center = [3.528, 0.200, 5.687]
+radius = 0.2
+material = "m324"
+
+[[objects]]
+type = "sphere"
+center = [3.832, 0.200, 6.104]
+radius = 0.2
+material = "m325"
+
+[[objects]]
+type = "sphere"
+center = [3.010, 0.200, 7.447]
+radius = 0.2
+material = "m326"
+
+[[objects]]
+type = "sphere"
+center = [3.660, 0.200, 8.106]
+radius = 0.2
+material = "m327"
+
+[[objects]]
+type = "sphere"
+center = [3.878, 0.200, 9.565]
+radius = 0.2
+material = "m328"
+
+[[objects]]
+type = "sphere"
+center = [3.805, 0.200, 10.607]
+radius = 0.2
+material = "m329"
+
+[[objects]]
+type = "sphere"
+center = [4.041, 0.200, -10.672]
+radius = 0.2
+material = "m330"
+
+[[objects]]
+type = "sphere"
+center = [4.202, 0.200, -9.777]
+radius = 0.2
+material = "m331"
+
+[[objects]]
+type = "sphere"
+center = [4.201, 0.200, -8.536]
+radius = 0.2
+material = "m332"
+
+[[objects]]
+type = "sphere"
+center = [4.411, 0.200, -7.668]
+radius = 0.2
+material = "m333"
+
+[[objects]]
+type = "sphere"
+center = [4.698, 0.200, -6.341]
+radius = 0.2
+material = "m334"
+
+[[objects]]
+type = "sphere"
+center = [4.221, 0.200, -5.994]
+radius = 0.2
+material = "m335"
+
+[[objects]]
+type = "sphere"
+center = [4.856, 0.200, -4.999]
+radius = 0.2
+material = "m336"
+
+[[objects]]
+type = "sphere"
+center = [4.214, 0.200, -3.557]
+radius = 0.2
+material = "m337"
+
+[[objects]]
+type = "sphere"
+center = [4.631, 0.200, -2.665]
+radius = 0.2
+material = "m338"
+
+[[objects]]
+type = "sphere"
+center = [4.391, 0.200, -1.132]
+radius = 0.2
+material = "m339"
+
+[[objects]]
+type = "sphere"
+center = [4.245, 0.200, -0.933]
+radius = 0.2
+material = "m340"
+
+[[objects]]
+type = "sphere"
+center = [4.482, 0.200, 0.868]
+radius = 0.2
+material = "m341"
+
+[[objects]]
+type = "sphere"
+center = [4.627, 0.200, 1.036]
+radius = 0.2
+material = "m342"
+
+[[objects]]
+type = "sphere"
+center = [4.462, 0.200, 2.609]
+radius = 0.2
+material = "m343"
+
+[[objects]]
+type = "sphere"
+center = [4.416, 0.200, 3.724]
+radius = 0.2
+material = "m344"
+
+[[objects]]
+type = "sphere"
+center = [4.567, 0.200, 4.580]
+radius = 0.2
+material = "m345"
+
+[[objects]]
+type = "sphere"
+center = [4.116, 0.200, 5.815]
+radius = 0.2
+material = "m346"
+
+[[objects]]
+type = "sphere"
+center = [4.355, 0.200, 6.027]
+radius = 0.2
+material = "m347"
+
+[[objects]]
+type = "sphere"
+center = [4.795, 0.200, 7.031]
+radius = 0.2
+material = "m348"
+
+[[objects]]
+type = "sphere"
+center = [4.124, 0.200, 8.180]
+radius = 0.2
+material = "m349"
+
+[[objects]]
+type = "sphere"
+center = [4.323, 0.200, 9.490]
+radius = 0.2
+material = "m350"
+
+[[objects]]
+type = "sphere"
+center = [4.287, 0.200, 10.197]
+radius = 0.2
+material = "m351"
+
+[[objects]]
+type = "sphere"
+center = [5.877, 0.200, -10.910]
+radius = 0.2
+material = "m352"
+
+[[objects]]
+type = "sphere"
+center = [5.480, 0.200, -9.288]
+radius = 0.2
+material = "m353"
+
+[[objects]]
+type = "sphere"
+center = [5.892, 0.200, -8.844]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [5.286, 0.200, -7.336]
+radius = 0.2
+material = "m355"
+
+[[objects]]
+type = "sphere"
+center = [5.753, 0.200, -6.271]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [5.488, 0.200, -5.842]
+radius = 0.2
+material = "m357"
+
+[[objects]]
+type = "sphere"
+center = [5.209, 0.200, -4.803]
+radius = 0.2
+material = "m358"
+
+[[objects]]
+type = "sphere"
+center = [5.760, 0.200, -3.709]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [5.528, 0.200, -2.174]
+radius = 0.2
+material = "m360"
+
+[[objects]]
+type = "sphere"
+center = [5.091, 0.200, -1.728]
+radius = 0.2
+material = "m361"
+
+[[objects]]
+type = "sphere"
+center = [5.872, 0.200, -0.376]
+radius = 0.2
+material = "m362"
+
+[[objects]]
+type = "sphere"
+center = [5.115, 0.200, 0.656]
+radius = 0.2
+material = "m363"
+
+[[objects]]
+type = "sphere"
+center = [5.829, 0.200, 1.871]
+radius = 0.2
+material = "m364"
+
+[[objects]]
+type = "sphere"
+center = [5.151, 0.200, 2.797]
+radius = 0.2
+material = "m365"
+
+[[objects]]
+type = "sphere"
+center = [5.603, 0.200, 3.656]
+radius = 0.2
+material = "m366"
+
+[[objects]]
+type = "sphere"
+center = [5.708, 0.200, 4.648]
+radius = 0.2
+material = "m367"
+
+[[objects]]
+type = "sphere"
+center = [5.338, 0.200, 5.746]
+radius = 0.2
+material = "m368"
+
+[[objects]]
+type = "sphere"
+center = [5.018, 0.200, 6.235]
+radius = 0.2
+material = "m369"
+
+[[objects]]
+type = "sphere"
+center = [5.304, 0.200, 7.887]
+radius = 0.2
+material = "m370"
+
+[[objects]]
+type = "sphere"
+center = [5.388, 0.200, 8.588]
+radius = 0.2
+material = "m371"
+
+[[objects]]
+type = "sphere"
+center = [5.833, 0.200, 9.486]
+radius = 0.2
+material = "m372"
+
+[[objects]]
+type = "sphere"
+center = [5.003, 0.200, 10.079]
+radius = 0.2
+material = "m373"
+
+[[objects]]
+type = "sphere"
+center = [6.426, 0.200, -10.896]
+radius = 0.2
+material = "m374"
+
+[[objects]]
+type = "sphere"
+center = [6.805, 0.200, -9.761]
+radius = 0.2
+material = "m375"
+
+[[objects]]
+type = "sphere"
+center = [6.237, 0.200, -8.247]
+radius = 0.2
+material = "m376"
+
+[[objects]]
+type = "sphere"
+center = [6.681, 0.200, -7.795]
+radius = 0.2
+material = "m377"
+
+[[objects]]
+type = "sphere"
+center = [6.212, 0.200, -6.731]
+radius = 0.2
+material = "m378"
+
+[[objects]]
+type = "sphere"
+center = [6.133, 0.200, -5.146]
+radius = 0.2
+material = "m379"
+
+[[objects]]
+type = "sphere"
+center = [6.886, 0.200, -4.125]
+radius = 0.2
+material = "m380"
+
+[[objects]]
+type = "sphere"
+center = [6.751, 0.200, -3.768]
+radius = 0.2
+material = "m381"
+
+[[objects]]
+type = "sphere"
+center = [6.412, 0.200, -2.214]
+radius = 0.2
+material = "m382"
+
+[[objects]]
+type = "sphere"
+center = [6.683, 0.200, -1.154]
+radius = 0.2
+material = "m383"
+
+[[objects]]
+type = "sphere"
+center = [6.345, 0.200, -0.563]
+radius = 0.2
+material = "m384"
+
+[[objects]]
+type = "sphere"
+center = [6.801, 0.200, 0.298]
+radius = 0.2
+material = "m385"
+
+[[objects]]
+type = "sphere"
+center = [6.252, 0.200, 1.442]
+radius = 0.2
+material = "m386"
+
+[[objects]]
+type = "sphere"
+center = [6.242, 0.200, 2.375]
+radius = 0.2
+material = "m387"
+
+[[objects]]
+type = "sphere"
+center = [6.684, 0.200, 3.780]
+radius = 0.2
+material = "m388"
+
+[[objects]]
+type = "sphere"
+center = [6.791, 0.200, 4.026]
+radius = 0.2
+material = "m389"
+
+[[objects]]
+type = "sphere"
+center = [6.826, 0.200, 5.634]
+radius = 0.2
+material = "m390"
+
+[[objects]]
+type = "sphere"
+center = [6.535, 0.200, 6.160]
+radius = 0.2
+material = "m391"
+
+[[objects]]
+type = "sphere"
+center = [6.257, 0.200, 7.348]
+radius = 0.2
+material = "m392"
+
+[[objects]]
+type = "sphere"
+center = [6.369, 0.200, 8.018]
+radius = 0.2
+material = "m393"
+
+[[objects]]
+type = "sphere"
+center = [6.227, 0.200, 9.725]
+radius = 0.2
+material = "m394"
+
+[[objects]]
+type = "sphere"
+center = [6.420, 0.200, 10.609]
+radius = 0.2
+material = "m395"
+
+[[objects]]
+type = "sphere"
+center = [7.583, 0.200, -10.452]
+radius = 0.2
+material = "m396"
+
+[[objects]]
+type = "sphere"
+center = [7.640, 0.200, -9.197]
+radius = 0.2
+material = "m397"
+
+[[objects]]
+type = "sphere"
+center = [7.594, 0.200, -8.387]
+radius = 0.2
+material = "m398"
+
+[[objects]]
+type = "sphere"
+center = [7.637, 0.200, -7.485]
+radius = 0.2
+material = "m399"
+
+[[objects]]
+type = "sphere"
+center = [7.457, 0.200, -6.239]
+radius = 0.2
+material = "m400"
+
+[[objects]]
+type = "sphere"
+center = [7.687, 0.200, -5.835]
+radius = 0.2
+material = "m401"
+
+[[objects]]
+type = "sphere"
+center = [7.276, 0.200, -4.291]
+radius = 0.2
+material = "m402"
+
+[[objects]]
+type = "sphere"
+center = [7.850, 0.200, -3.936]
+radius = 0.2
+material = "m403"
+
+[[objects]]
+type = "sphere"
+center = [7.124, 0.200, -2.820]
+radius = 0.2
+material = "m404"
+
+[[objects]]
+type = "sphere"
+center = [7.644, 0.200, -1.299]
+radius = 0.2
+material = "m405"
+
+[[objects]]
+type = "sphere"
+center = [7.152, 0.200, -0.312]
+radius = 0.2
+material = "m406"
+
+[[objects]]
+type = "sphere"
+center = [7.363, 0.200, 0.869]
+radius = 0.2
+material = "m407"
+
+[[objects]]
+type = "sphere"
+center = [7.172, 0.200, 1.609]
+radius = 0.2
+material = "m408"
+
+[[objects]]
+type = "sphere"
+center = [7.345, 0.200, 2.530]
+radius = 0.2
+material = "m409"
+
+[[objects]]
+type = "sphere"
+center = [7.799, 0.200, 3.896]
+radius = 0.2
+material = "m410"
+
+[[objects]]
+type = "sphere"
+center = [7.206, 0.200, 4.654]
+radius = 0.2
+material = "m411"
+
+[[objects]]
+type = "sphere"
+center = [7.789, 0.200, 5.230]
+radius = 0.2
+material = "m412"
+
+[[objects]]
+type = "sphere"
+center = [7.375, 0.200, 6.342]
+radius = 0.2
+material = "m413"
+
+[[objects]]
+type = "sphere"
+center = [7.596, 0.200, 7.243]
+radius = 0.2
+material = "m414"
+
+[[objects]]
+type = "sphere"
+center = [7.096, 0.200, 8.179]
+radius = 0.2
+material = "m415"
+
+[[objects]]
+type = "sphere"
+center = [7.447, 0.200, 9.187]
+radius = 0.2
+material = "m416"
+
+[[objects]]
+type = "sphere"
+center = [7.134, 0.200, 10.081]
+radius = 0.2
+material = "m417"
+
+[[objects]]
+type = "sphere"
+center = [8.418, 0.200, -10.910]
+radius = 0.2
+material = "m418"
+
+[[objects]]
+type = "sphere"
+center = [8.682, 0.200, -9.959]
+radius = 0.2
+material = "m419"
+
+[[objects]]
+type = "sphere"
+center = [8.084, 0.200, -8.267]
+radius = 0.2
+material = "m420"
+
+[[objects]]
+type = "sphere"
+center = [8.766, 0.200, -7.280]
+radius = 0.2
+material = "m421"
+
+[[objects]]
+type = "sphere"
+center = [8.374, 0.200, -6.468]
+radius = 0.2
+material = "m422"
+
+[[objects]]
+type = "sphere"
+center = [8.755, 0.200, -5.124]
+radius = 0.2
+material = "m423"
+
+[[objects]]
+type = "sphere"
+center = [8.634, 0.200, -4.390]
+radius = 0.2
+material = "m424"
+
+[[objects]]
+type = "sphere"
+center = [8.631, 0.200, -3.914]
+radius = 0.2
+material = "m425"
+
+[[objects]]
+type = "sphere"
+center = [8.889, 0.200, -2.951]
+radius = 0.2
+material = "m426"
+
+[[objects]]
+type = "sphere"
+center = [8.217, 0.200, -1.127]
+radius = 0.2
+material = "m427"
+
+[[objects]]
+type = "sphere"
+center = [8.403, 0.200, -0.229]
+radius = 0.2
+material = "m428"
+
+[[objects]]
+type = "sphere"
+center = [8.371, 0.200, 0.501]
+radius = 0.2
+material = "m429"
+
+[[objects]]
+type = "sphere"
+center = [8.604, 0.200, 1.855]
+radius = 0.2
+material = "m430"
+
+[[objects]]
+type = "sphere"
+center = [8.591, 0.200, 2.644]
+radius = 0.2
+material = "m431"
+
+[[objects]]
+type = "sphere"
+center = [8.470, 0.200, 3.632]
+radius = 0.2
+material = "m432"
+
+[[objects]]
+type = "sphere"
+center = [8.169, 0.200, 4.837]
+radius = 0.2
+material = "m433"
+
+[[objects]]
+type = "sphere"
+center = [8.754, 0.200, 5.530]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [8.405, 0.200, 6.593]
+radius = 0.2
+material = "m435"
+
+[[objects]]
+type = "sphere"
+center = [8.842, 0.200, 7.755]
+radius = 0.2
+material = "m436"
+
+[[objects]]
+type = "sphere"
+center = [8.349, 0.200, 8.540]
+radius = 0.2
+material = "m437"
+
+[[objects]]
+type = "sphere"
+center = [8.867, 0.200, 9.873]
+radius = 0.2
+material = "m438"
+
+[[objects]]
+type = "sphere"
+center = [8.775, 0.200, 10.641]
+radius = 0.2
+material = "m439"
+
+[[objects]]
+type = "sphere"
+center = [9.883, 0.200, -10.415]
+radius = 0.2
+material = "m440"
+
+[[objects]]
+type = "sphere"
+center = [9.514, 0.200, -9.400]
+radius = 0.2
+material = "m441"
+
+[[objects]]
+type = "sphere"
+center = [9.023, 0.200, -8.869]
+radius = 0.2
+material = "m442"
+
+[[objects]]
+type = "sphere"
+center = [9.622, 0.200, -7.734]
+radius = 0.2
+material = "m443"
+
+[[objects]]
+type = "sphere"
+center = [9.666, 0.200, -6.222]
+radius = 0.2
+material = "m444"
+
+[[objects]]
+type = "sphere"
+center = [9.259, 0.200, -5.402]
+radius = 0.2
+material = "m445"
+
+[[objects]]
+type = "sphere"
+center = [9.497, 0.200, -4.988]
+radius = 0.2
+material = "m446"
+
+[[objects]]
+type = "sphere"
+center = [9.583, 0.200, -3.320]
+radius = 0.2
+material = "m447"
+
+[[objects]]
+type = "sphere"
+center = [9.168, 0.200, -2.844]
+radius = 0.2
+material = "m448"
+
+[[objects]]
+type = "sphere"
+center = [9.298, 0.200, -1.361]
+radius = 0.2
+material = "m449"
+
+[[objects]]
+type = "sphere"
+center = [9.441, 0.200, -0.485]
+radius = 0.2
+material = "m450"
+
+[[objects]]
+type = "sphere"
+center = [9.374, 0.200, 0.483]
+radius = 0.2
+material = "m451"
+
+[[objects]]
+type = "sphere"
+center = [9.477, 0.200, 1.897]
+radius = 0.2
+material = "m452"
+
+[[objects]]
+type = "sphere"
+center = [9.814, 0.200, 2.552]
+radius = 0.2
+material = "m453"
+
+[[objects]]
+type = "sphere"
+center = [9.486, 0.200, 3.255]
+radius = 0.2
+material = "m454"
+
+[[objects]]
+type = "sphere"
+center = [9.173, 0.200, 4.463]
+radius = 0.2
+material = "m455"
+
+[[objects]]
+type = "sphere"
+center = [9.059, 0.200, 5.603]
+radius = 0.2
+material = "m456"
+
+[[objects]]
+type = "sphere"
+center = [9.698, 0.200, 6.582]
+radius = 0.2
+material = "m457"
+
+[[objects]]
+type = "sphere"
+center = [9.138, 0.200, 7.413]
+radius = 0.2
+material = "m458"
+
+[[objects]]
+type = "sphere"
+center = [9.233, 0.200, 8.349]
+radius = 0.2
+material = "m459"
+
+[[objects]]
+type = "sphere"
+center = [9.680, 0.200, 9.527]
+radius = 0.2
+material = "m460"
+
+[[objects]]
+type = "sphere"
+center = [9.689, 0.200, 10.394]
+radius = 0.2
+material = "m461"
+
+[[objects]]
+type = "sphere"
+center = [10.491, 0.200, -10.136]
+radius = 0.2
+material = "m462"
+
+[[objects]]
+type = "sphere"
+center = [10.336, 0.200, -9.145]
+radius = 0.2
+material = "m463"
+
+[[objects]]
+type = "sphere"
+center = [10.274, 0.200, -8.327]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [10.309, 0.200, -7.629]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [10.461, 0.200, -6.855]
+radius = 0.2
+material = "m466"
+
+[[objects]]
+type = "sphere"
+center = [10.839, 0.200, -5.105]
+radius = 0.2
+material = "m467"
+
+[[objects]]
+type = "sphere"
+center = [10.653, 0.200, -4.562]
+radius = 0.2
+material = "m468"
+
+[[objects]]
+type = "sphere"
+center = [10.406, 0.200, -3.445]
+radius = 0.2
+material = "m469"
+
+[[objects]]
+type = "sphere"
+center = [10.222, 0.200, -2.801]
+radius = 0.2
+material = "m470"
+
+[[objects]]
+type = "sphere"
+center = [10.323, 0.200, -1.725]
+radius = 0.2
+material = "m471"
+
+[[objects]]
+type = "sphere"
+center = [10.237, 0.200, -0.202]
+radius = 0.2
+material = "m472"
+
+[[objects]]
+type = "sphere"
+center = [10.531, 0.200, 0.816]
+radius = 0.2
+material = "m473"
+
+[[objects]]
+type = "sphere"
+center = [10.695, 0.200, 1.660]
+radius = 0.2
+material = "m474"
+
+[[objects]]
+type = "sphere"
+center = [10.726, 0.200, 2.553]
+radius = 0.2
+material = "m475"
+
+[[objects]]
+type = "sphere"
+center = [10.593, 0.200, 3.871]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [10.435, 0.200, 4.323]
+radius = 0.2
+material = "m477"
+
+[[objects]]
+type = "sphere"
+center = [10.325, 0.200, 5.423]
+radius = 0.2
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [10.042, 0.200, 6.883]
+radius = 0.2
+material = "m479"
+
+[[objects]]
+type = "sphere"
+center = [10.156, 0.200, 7.588]
+radius = 0.2
+material = "m480"
+
+[[objects]]
+type = "sphere"
+center = [10.318, 0.200, 8.781]
+radius = 0.2
+material = "m481"
+
+[[objects]]
+type = "sphere"
+center = [10.579, 0.200, 9.190]
+radius = 0.2
+material = "m482"
+
+[[objects]]
+type = "sphere"
+center = [10.433, 0.200, 10.431]
+radius = 0.2
+material = "m483"
+
+[[objects]]
+type = "sphere"
+center = [0.000, 1.000, 0.000]
+radius = 1.0
+material = "glass"
+
+[[objects]]
+type = "sphere"
+center = [-4.000, 1.000, 0.000]
+radius = 1.0
+material = "big_diffuse"
+
+[[objects]]
+type = "sphere"
+center = [4.000, 1.000, 0.000]
+radius = 1.0
+material = "big_metal"
